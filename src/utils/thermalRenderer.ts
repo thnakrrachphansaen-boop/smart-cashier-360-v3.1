@@ -189,6 +189,7 @@ export function composeCanvasForThermalProfile(
   return { canvas: out, dims, clippedWarning };
 }
 
+// Shared delivery path for GrabFood/GrabMart exports and other generated print files.
 async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
   const safeName = fileName.replace(/[\\/:*?"<>|]+/g, '-');
 
