@@ -1,6 +1,8 @@
 import { jsPDF } from 'jspdf';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { ThermalPrinterProfile } from '../types/printer';
-import { triggerFileDownload } from './exportUtils';
 import { DARKNESS_PRESETS } from './printerStorage';
 
 export interface EffectivePaperDimensions {
@@ -187,13 +189,53 @@ export function composeCanvasForThermalProfile(
   return { canvas: out, dims, clippedWarning };
 }
 
+async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
+  const safeName = fileName.replace(/[\\/:*?"<>|]+/g, '-');
+  if (Capacitor.isNativePlatform()) {
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('อ่านข้อมูลไฟล์เพื่อบันทึกไม่สำเร็จ'));
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const comma = result.indexOf(',');
+        if (comma < 0) reject(new Error('แปลงไฟล์เป็น Base64 ไม่สำเร็จ'));
+        else resolve(result.slice(comma + 1));
+      };
+      reader.readAsDataURL(blob);
+    });
+    await Filesystem.writeFile({
+      path: safeName,
+      data: base64,
+      directory: Directory.Cache,
+      recursive: true,
+    });
+    const saved = await Filesystem.getUri({ directory: Directory.Cache, path: safeName });
+    await Share.share({
+      title: safeName,
+      text: 'เอกสารพร้อมพิมพ์จาก SMART CASHIER 360',
+      url: saved.uri,
+      dialogTitle: 'บันทึกหรือแชร์เอกสาร',
+    });
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = safeName;
+  anchor.rel = 'noopener';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 export async function exportComposedCanvasAsPNG(
   canvas: HTMLCanvasElement,
   fileName: string
 ): Promise<void> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
-  triggerFileDownload(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`);
+  await deliverPrintFile(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`);
 }
 
 export async function exportComposedCanvasAsJPG(
@@ -204,10 +246,10 @@ export async function exportComposedCanvasAsJPG(
     canvas.toBlob(resolve, 'image/jpeg', 0.96)
   );
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ JPG ได้');
-  triggerFileDownload(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`);
+  await deliverPrintFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`);
 }
 
-export function exportComposedCanvasAsPDF(
+export async function exportComposedCanvasAsPDF(
   canvas: HTMLCanvasElement,
   widthMm: number,
   heightMm: number,
@@ -226,5 +268,6 @@ export function exportComposedCanvasAsPDF(
     if (i > 0) doc.addPage([widthMm, heightMm], orient);
     doc.addImage(imgData, 'PNG', 0, 0, widthMm, heightMm, undefined, 'FAST');
   }
-  doc.save(fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`);
+  const pdfBlob = doc.output('blob');
+  await deliverPrintFile(pdfBlob, fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`);
 }
