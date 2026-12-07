@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import {
   AlertCircle,
   ArrowLeft,
@@ -272,7 +275,30 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         transactionRefNo,
         timestampText: scanDateTime.fullText,
       });
-      await downloadCanvasAsPNG(canvas, `promptpay-${transactionRefNo}-${activeQrAmount.toFixed(2)}.png`);
+      const filename = `promptpay-${transactionRefNo}-${activeQrAmount.toFixed(2)}.png`;
+      if (Capacitor.isNativePlatform()) {
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = '';
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+        }
+        const saved = await Filesystem.writeFile({
+          path: `SMART-CASHIER-360/${filename}`,
+          data: btoa(binary),
+          directory: Directory.Documents,
+          recursive: true,
+        });
+        await Share.share({
+          title: 'บันทึกภาพ PromptPay QR',
+          text: 'ไฟล์ PNG ถูกบันทึกไว้ในโฟลเดอร์ Documents/SMART-CASHIER-360 แล้ว',
+          url: saved.uri,
+          dialogTitle: 'บันทึกหรือแชร์ภาพ QR',
+        });
+      } else {
+        await downloadCanvasAsPNG(canvas, filename);
+      }
     } catch {
       setQrError('ไม่สามารถบันทึกไฟล์ PNG ได้');
     }
