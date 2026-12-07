@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { BarChart3, Calculator, History, Moon, Settings, ShoppingBag, Sticker, Sun } from 'lucide-react';
 import { CalculatorWorkspace } from './components/CalculatorWorkspace';
 import { HistoryView } from './components/HistoryView';
@@ -84,6 +85,17 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  // Keep Android system status bar visible above the app content.
+  // This preserves the phone clock, signal and battery indicators in both themes.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const isDark = settings.theme === 'dark';
+    void StatusBar.show();
+    void StatusBar.setOverlaysWebView({ overlay: false });
+    void StatusBar.setStyle({ style: isDark ? Style.Light : Style.Dark });
+    void StatusBar.setBackgroundColor({ color: isDark ? '#0B1120' : '#F4F6FA' });
+  }, [settings.theme]);
 
   // Sync Dark / Light theme class and <meta name="theme-color">
   useEffect(() => {
@@ -378,7 +390,7 @@ export default function App() {
       <main
         className={`flex-1 min-h-0 mx-auto w-full max-w-6xl ${
           activeTab === 'calculator'
-            ? 'px-2 sm:px-6 pt-2 pt-safe sm:py-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-4 landscape:pb-2 overflow-hidden flex flex-col'
+            ? 'px-2 sm:px-6 pt-[max(0.5rem,env(safe-area-inset-top))] sm:py-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-4 landscape:pb-2 overflow-hidden flex flex-col'
             : 'px-3.5 sm:px-6 pt-3 pt-safe pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8 landscape:pb-4 overflow-y-auto custom-scrollbar'
         }`}
       >
