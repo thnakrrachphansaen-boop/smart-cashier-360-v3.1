@@ -57,15 +57,18 @@ jobs:
           cp public/pwa-maskable-512x512.png assets/icon-foreground.png
           cp public/pwa-512x512.png assets/splash.png
           npx --yes @capacitor/assets generate --android --iconBackgroundColor '#079b43' --splashBackgroundColor '#0B1120'
-          # Force-copy the newly generated icon into every launcher density; never keep ZIP defaults.
-          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-            density="${spec%%:*}"
-            pixels="${spec##*:}"
-            dir="android/app/src/main/res/mipmap-${density}"
-            mkdir -p "$dir"
-            npx sharp-cli -i public/pwa-512x512.png -o "$dir/ic_launcher.png" resize "$pixels" "$pixels" 2>/dev/null || true
-            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
-          done
+          # Force-generate every launcher density from the new icon; do not retain ZIP defaults.
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import fs from 'node:fs';
+          for (const [density, pixels] of [['mdpi',48],['hdpi',72],['xhdpi',96],['xxhdpi',144],['xxxhdpi',192]]) {
+            const dir = `android/app/src/main/res/mipmap-${density}`;
+            fs.mkdirSync(dir, { recursive: true });
+            const png = await sharp('public/pwa-512x512.png').resize(pixels, pixels).png().toBuffer();
+            fs.writeFileSync(`${dir}/ic_launcher.png`, png);
+            fs.writeFileSync(`${dir}/ic_launcher_round.png`, png);
+          }
+          NODE
           npx cap sync android
 
       - name: Set app display name
