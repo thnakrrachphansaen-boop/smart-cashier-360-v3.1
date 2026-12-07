@@ -254,7 +254,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
   const hasDiscountOrVat = summary.discountAmount > 0 || vatEnabled;
 
   return (
-    <div className="flex-1 h-full min-h-0 flex flex-col lg:grid lg:grid-cols-12 landscape:grid landscape:grid-cols-12 gap-1.5 sm:gap-4 lg:gap-6">
+    <div className="w-full min-h-full flex flex-col lg:grid lg:grid-cols-12 landscape:grid landscape:grid-cols-12 gap-2 sm:gap-4 lg:gap-6">
       {/* LEFT/TOP COLUMN: Enlarged Payment Display, Quick Options, Larger Payment Triggers */}
       <div className="shrink-0 lg:col-span-6 landscape:col-span-6 flex flex-col gap-2 sm:gap-3 lg:h-full lg:min-h-0 landscape:h-full landscape:min-h-0">
         {/* Primary Total Display Card */}
@@ -329,15 +329,15 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             </div>
 
             {/* Dominant Net Total - Enlarged for high-contrast visibility */}
-            <div className="my-2 sm:my-3 flex min-h-[112px] items-center justify-between gap-2 overflow-visible rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-3 py-4 sm:min-h-[144px] sm:px-5 sm:py-5">
+            <div className="my-2 sm:my-3 flex min-h-[150px] items-center justify-between gap-2 overflow-visible rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-3 py-5 sm:min-h-[190px] sm:px-6 sm:py-6">
               <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">
                 ฿
               </span>
               <div
                 className={`min-w-0 flex-1 overflow-visible text-right leading-[1.12] font-black tracking-tight tabular-nums text-slate-950 dark:text-white break-words ${
                   formatTHB(summary.netTotal).length > 10
-                    ? 'text-[clamp(2.35rem,9vw,3.75rem)] sm:text-6xl'
-                    : 'text-[clamp(3.25rem,13vw,5.25rem)] sm:text-7xl lg:text-[5.25rem]'
+                    ? 'text-[clamp(2.75rem,10vw,4.5rem)] sm:text-7xl'
+                    : 'text-[clamp(3.75rem,15vw,6rem)] sm:text-8xl lg:text-[6rem]'
                 }`}
               >
                 {formatTHB(summary.netTotal)}
