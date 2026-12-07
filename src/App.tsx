@@ -340,11 +340,11 @@ export default function App() {
   ];
 
   return (
-    <div className="h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
+    <div className="app-shell h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
       <OfflineBanner />
 
       {/* Desktop/Landscape Navigation Bar only (Mobile portrait top bar removed cleanly) */}
-      <header className="hidden md:block landscape:block shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-[#0B1120]/90 backdrop-blur-md pt-safe">
+      <header className="top-overlay-bar hidden md:block landscape:block shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-[#0B1120]/90 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-3 sm:px-6 flex items-center justify-between gap-4 sm:gap-8 h-11 sm:h-12">
           <nav aria-label="เมนูหลัก" className="flex items-center gap-4 lg:gap-6 overflow-x-auto">
             {navItems.map((item) => (
@@ -388,7 +388,7 @@ export default function App() {
 
       {/* Main Content */}
       <main
-        className={`flex-1 min-h-0 mx-auto w-full max-w-6xl ${
+        className={`content-scroll-under-bar flex-1 min-h-0 mx-auto w-full max-w-6xl ${
           activeTab === 'calculator'
             ? 'px-2 sm:px-6 pt-2 sm:py-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-4 landscape:pb-2 overflow-y-auto custom-scrollbar flex flex-col'
             : 'px-3.5 sm:px-6 pt-3 pt-safe pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8 landscape:pb-4 overflow-y-auto custom-scrollbar'
