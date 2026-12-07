@@ -314,7 +314,8 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={onToggleTheme}
-                    aria-label={theme === 'dark' ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด'}
+                    aria-label={theme === 'dark' ? 'เปลี่ยนเป็นธีมกลางวัน' : 'เปลี่ยนเป็นธีมกลางคืน'}
+                    title={theme === 'dark' ? 'ธีมกลางวัน' : 'ธีมกลางคืน'}
                     className="md:hidden landscape:hidden flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
                   >
                     {theme === 'dark' ? (
@@ -328,15 +329,15 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             </div>
 
             {/* Dominant Net Total - Enlarged for high-contrast visibility */}
-            <div className="my-1.5 sm:my-3 flex items-baseline justify-between gap-2 rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 sm:px-4 sm:py-3">
+            <div className="my-2 sm:my-3 flex min-h-[112px] items-center justify-between gap-2 overflow-visible rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-3 py-4 sm:min-h-[144px] sm:px-5 sm:py-5">
               <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">
                 ฿
               </span>
               <div
-                className={`text-right leading-none font-black tracking-tight tabular-nums text-slate-950 dark:text-white truncate ${
+                className={`min-w-0 flex-1 overflow-visible text-right leading-[1.12] font-black tracking-tight tabular-nums text-slate-950 dark:text-white break-words ${
                   formatTHB(summary.netTotal).length > 10
-                    ? 'text-[2.85rem] sm:text-6xl'
-                    : 'text-[3.75rem] sm:text-7xl lg:text-[5.25rem]'
+                    ? 'text-[clamp(2.35rem,9vw,3.75rem)] sm:text-6xl'
+                    : 'text-[clamp(3.25rem,13vw,5.25rem)] sm:text-7xl lg:text-[5.25rem]'
                 }`}
               >
                 {formatTHB(summary.netTotal)}
