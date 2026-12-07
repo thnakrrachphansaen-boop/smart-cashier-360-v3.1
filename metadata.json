@@ -1,0 +1,6 @@
+{
+  "name": "SMART CASHIER 360",
+  "description": "เครื่องคิดเงินอัจฉริยะบนมือถือ รองรับ PromptPay QR คำนวณเงินทอน ภาษี ส่วนลด ใบเสร็จ และรายงานสรุปยอด",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

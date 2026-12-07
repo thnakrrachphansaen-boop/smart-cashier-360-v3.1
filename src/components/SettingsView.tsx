@@ -1,0 +1,746 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Check,
+  CreditCard,
+  DatabaseBackup,
+  Download,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  Moon,
+  Phone,
+  Store,
+  Sun,
+  Trash2,
+  Upload,
+  Vibrate,
+  Volume2,
+} from 'lucide-react';
+import { AppSettings, PromptPayType, TransactionRecord } from '../types/cashier';
+import { roundMoney } from '../utils/calculatorEngine';
+import {
+  exportBackupJSON,
+  exportReportSummaryToXLSX,
+  exportTransactionsToCSV,
+  exportTransactionsToJPG,
+  exportTransactionsToPDF,
+  exportTransactionsToPNG,
+  exportTransactionsToXLSX,
+  ReportSummaryExport,
+} from '../utils/exportUtils';
+import { triggerHaptic } from '../utils/haptics';
+import { formatPromptPayDisplay, validatePromptPayTarget } from '../utils/promptPay';
+import { playCalcSound } from '../utils/soundEffects';
+import { validateBackupPayload } from '../utils/storage';
+import { speakThaiText } from '../utils/voiceAnnouncement';
+
+interface SettingsViewProps {
+  settings: AppSettings;
+  transactions: TransactionRecord[];
+  onSaveSettings: (next: AppSettings) => Promise<void>;
+  onRestoreBackup: (nextSettings: AppSettings, nextTxs: TransactionRecord[]) => Promise<void>;
+  onClearHistory: () => Promise<void>;
+}
+
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  settings,
+  transactions,
+  onSaveSettings,
+  onRestoreBackup,
+  onClearHistory,
+}) => {
+  const [shopName, setShopName] = useState<string>(settings.shopName);
+  const [shopPhone, setShopPhone] = useState<string>(settings.shopPhone || '');
+  const [promptPayType, setPromptPayType] = useState<PromptPayType>(settings.promptPayType || 'mobile');
+  const [promptPayNumber, setPromptPayNumber] = useState<string>(settings.promptPayNumber);
+  const [defaultVat, setDefaultVat] = useState<boolean>(settings.defaultVatEnabled);
+  const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setShopName(settings.shopName);
+    setShopPhone(settings.shopPhone || '');
+    setPromptPayType(settings.promptPayType || 'mobile');
+    setPromptPayNumber(settings.promptPayNumber);
+    setDefaultVat(settings.defaultVatEnabled);
+  }, [settings]);
+
+  const showMsg = (type: 'ok' | 'err', text: string) => {
+    setStatusMsg({ type, text });
+    setTimeout(() => setStatusMsg(null), 4000);
+  };
+
+  const handleSaveShopConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedShopPhone = shopPhone.trim();
+    if (cleanedShopPhone) {
+      const digits = cleanedShopPhone.replace(/\D/g, '');
+      if (digits.length < 9 || digits.length > 10) {
+        showMsg('err', 'เบอร์โทรศัพท์ร้านค้าควรเป็นตัวเลข 9-10 หลัก');
+        triggerHaptic('error');
+        return;
+      }
+    }
+
+    const trimmedPP = promptPayNumber.trim();
+    if (trimmedPP) {
+      const check = validatePromptPayTarget(trimmedPP, promptPayType);
+      if (!check.valid) {
+        showMsg('err', check.message || 'ข้อมูลพร้อมเพย์ไม่ถูกต้อง');
+        triggerHaptic('error');
+        return;
+      }
+      await onSaveSettings({
+        ...settings,
+        shopName: shopName.trim() || 'ร้านค้าของฉัน',
+        shopPhone: cleanedShopPhone,
+        promptPayType,
+        promptPayNumber: check.sanitized,
+        defaultVatEnabled: defaultVat,
+      });
+      setPromptPayNumber(check.sanitized);
+    } else {
+      await onSaveSettings({
+        ...settings,
+        shopName: shopName.trim() || 'ร้านค้าของฉัน',
+        shopPhone: cleanedShopPhone,
+        promptPayType,
+        promptPayNumber: '',
+        defaultVatEnabled: defaultVat,
+      });
+    }
+    triggerHaptic('success');
+    showMsg('ok', 'บันทึกข้อมูลร้านค้าและพร้อมเพย์เรียบร้อยแล้ว');
+  };
+
+  const handleThemeToggle = async (theme: 'dark' | 'light') => {
+    await onSaveSettings({ ...settings, theme });
+  };
+
+  const handleHapticToggle = async () => {
+    const next = !settings.hapticEnabled;
+    await onSaveSettings({ ...settings, hapticEnabled: next });
+    if (next) triggerHaptic('action', true);
+    showMsg('ok', next ? 'เปิดระบบสั่นเมื่อกดปุ่มแล้ว' : 'ปิดระบบสั่นเมื่อกดปุ่มแล้ว');
+  };
+
+  const handleVoiceToggle = async () => {
+    const next = !settings.voiceEnabled;
+    await onSaveSettings({ ...settings, voiceEnabled: next });
+    showMsg('ok', next ? 'เปิดเสียงประกาศยอดเงินแล้ว' : 'ปิดเสียงประกาศยอดเงินแล้ว');
+  };
+
+  const handleCalcSoundToggle = async () => {
+    const next = !settings.calcSoundEnabled;
+    await onSaveSettings({ ...settings, calcSoundEnabled: next });
+    if (next) playCalcSound('equals', true);
+    showMsg('ok', next ? 'เปิดเสียงกดปุ่มเครื่องคิดเลขแล้ว' : 'ปิดเสียงกดปุ่มเครื่องคิดเลขแล้ว');
+  };
+
+  const buildReportExportData = (): ReportSummaryExport => {
+    let subtotalBeforeDiscountTotal = 0;
+    let totalRevenue = 0;
+    let cashTotal = 0;
+    let qrTotal = 0;
+    let mixedTotal = 0;
+    let discountTotal = 0;
+    let vatTotal = 0;
+
+    const dailyMap = new Map<
+      string,
+      { key: string; dateLabel: string; count: number; cashTotal: number; qrTotal: number; mixedTotal: number; total: number }
+    >();
+
+    for (const tx of transactions) {
+      subtotalBeforeDiscountTotal += tx.subtotalBeforeDiscount;
+      totalRevenue += tx.netTotal;
+      discountTotal += tx.discountAmount;
+      vatTotal += tx.vatAmount;
+      if (tx.paymentMethod === 'cash') cashTotal += tx.netTotal;
+      else if (tx.paymentMethod === 'qr') qrTotal += tx.netTotal;
+      else mixedTotal += tx.netTotal;
+
+      const d = new Date(tx.createdAt);
+      const key = d.toLocaleDateString('en-CA');
+      const dateLabel = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short' }).format(d);
+      const row = dailyMap.get(key) || {
+        key,
+        dateLabel,
+        count: 0,
+        cashTotal: 0,
+        qrTotal: 0,
+        mixedTotal: 0,
+        total: 0,
+      };
+      row.count += 1;
+      row.total = roundMoney(row.total + tx.netTotal);
+      if (tx.paymentMethod === 'cash') row.cashTotal = roundMoney(row.cashTotal + tx.netTotal);
+      else if (tx.paymentMethod === 'qr') row.qrTotal = roundMoney(row.qrTotal + tx.netTotal);
+      else row.mixedTotal = roundMoney(row.mixedTotal + tx.netTotal);
+      dailyMap.set(key, row);
+    }
+
+    const count = transactions.length;
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    return {
+      referenceCode: `RPT-${stamp}-${String(count).padStart(3, '0')}`,
+      generatedAt: new Date().toISOString(),
+      periodLabel: 'ทั้งหมด',
+      shopName: settings.shopName,
+      promptPayNumber: settings.promptPayNumber,
+      subtotalBeforeDiscountTotal: roundMoney(subtotalBeforeDiscountTotal),
+      totalRevenue: roundMoney(totalRevenue),
+      count,
+      averagePerBill: count > 0 ? roundMoney(totalRevenue / count) : 0,
+      cashTotal: roundMoney(cashTotal),
+      qrTotal: roundMoney(qrTotal),
+      mixedTotal: roundMoney(mixedTotal),
+      discountTotal: roundMoney(discountTotal),
+      vatTotal: roundMoney(vatTotal),
+      dailyRows: Array.from(dailyMap.values())
+        .sort((a, b) => b.key.localeCompare(a.key))
+        .map(({ dateLabel, count: c, cashTotal: ct, qrTotal: qt, mixedTotal: mt, total }) => ({
+          dateLabel,
+          count: c,
+          cashTotal: ct,
+          qrTotal: qt,
+          mixedTotal: mt,
+          total,
+        })),
+      transactions,
+    };
+  };
+
+  const ensureHasTransactions = (): boolean => {
+    if (transactions.length === 0) {
+      showMsg('err', 'ยังไม่มีรายการขายสำหรับส่งออก กรุณาบันทึกรายการก่อน');
+      triggerHaptic('error');
+      return false;
+    }
+    return true;
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const check = validateBackupPayload(parsed);
+      if (!check.valid || !check.data) {
+        showMsg('err', check.error || 'ไฟล์สำรองข้อมูลไม่ถูกต้อง');
+        triggerHaptic('error');
+        return;
+      }
+      await onRestoreBackup(check.data.settings, check.data.transactions);
+      triggerHaptic('success');
+      showMsg('ok', `นำเข้าข้อมูลสำเร็จ (${check.data.transactions.length} รายการ)`);
+    } catch {
+      showMsg('err', 'ไม่สามารถอ่านไฟล์ JSON ได้ กรุณาตรวจสอบไฟล์สำรอง');
+      triggerHaptic('error');
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const currentPPCheck = promptPayNumber.trim()
+    ? validatePromptPayTarget(promptPayNumber, promptPayType)
+    : null;
+
+  return (
+    <div className="space-y-4 max-w-2xl mx-auto">
+      <div>
+        <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">ตั้งค่า & จัดการข้อมูล</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          กำหนดข้อมูลร้านค้า พร้อมเพย์ เสียง ระบบสั่น และส่งออก/สำรองข้อมูลทั้งหมด
+        </p>
+      </div>
+
+      {statusMsg && (
+        <div
+          role="status"
+          className={`rounded-xl px-4 py-3 text-xs font-bold border ${
+            statusMsg.type === 'ok'
+              ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+              : 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
+          }`}
+        >
+          {statusMsg.text}
+        </div>
+      )}
+
+      {/* Shop & PromptPay Form (BUG 11 & BUG 12) */}
+      <form
+        onSubmit={(e) => void handleSaveShopConfig(e)}
+        className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4"
+      >
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+          <Store className="h-4 w-4 text-emerald-500" />
+          <span>ข้อมูลร้านค้า & พร้อมเพย์</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="settings-shop-name"
+              className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
+            >
+              ชื่อร้านค้า (แสดงบนใบเสร็จและ QR)
+            </label>
+            <input
+              id="settings-shop-name"
+              type="text"
+              value={shopName}
+              onChange={(e) => setShopName(e.target.value)}
+              placeholder="เช่น ร้านกาแฟสุขใจ"
+              className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="settings-shop-phone"
+              className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
+            >
+              เบอร์โทรศัพท์ร้านค้า (แสดงบนใบเสร็จ)
+            </label>
+            <input
+              id="settings-shop-phone"
+              type="tel"
+              inputMode="tel"
+              value={shopPhone}
+              onChange={(e) => setShopPhone(e.target.value)}
+              placeholder="เช่น 0812345678"
+              className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        {/* PromptPay Type Selection (BUG 12) */}
+        <div className="space-y-2">
+          <span className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+            ประเภทพร้อมเพย์สำหรับรับชำระเงิน
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setPromptPayType('mobile')}
+              className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-colors ${
+                promptPayType === 'mobile'
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-slate-50 dark:bg-[#0B1120] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              <Phone className="h-3.5 w-3.5" />
+              <span>เบอร์โทรศัพท์ (10 หลัก)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPromptPayType('national_id')}
+              className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-colors ${
+                promptPayType === 'national_id'
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-slate-50 dark:bg-[#0B1120] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              <CreditCard className="h-3.5 w-3.5" />
+              <span>เลขบัตรประชาชน (13 หลัก)</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="settings-promptpay"
+            className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
+          >
+            {promptPayType === 'national_id'
+              ? 'เลขประจำตัวประชาชนพร้อมเพย์ (13 หลัก)'
+              : 'เบอร์โทรศัพท์พร้อมเพย์ (10 หลัก)'}
+          </label>
+          <input
+            id="settings-promptpay"
+            type="tel"
+            inputMode="numeric"
+            maxLength={promptPayType === 'national_id' ? 17 : 12}
+            value={promptPayNumber}
+            onChange={(e) => setPromptPayNumber(e.target.value)}
+            placeholder={promptPayType === 'national_id' ? 'เช่น 1234567890121' : 'เช่น 0812345678'}
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-mono font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {currentPPCheck && (
+            <p
+              className={`mt-1 text-xs font-semibold ${
+                currentPPCheck.valid
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-rose-600 dark:text-rose-400'
+              }`}
+            >
+              {currentPPCheck.valid
+                ? `พร้อมเพย์ถูกต้อง (${promptPayType === 'national_id' ? 'บัตรประชาชน' : 'เบอร์มือถือ'}): ${formatPromptPayDisplay(currentPPCheck.sanitized)}`
+                : currentPPCheck.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between py-1">
+          <div>
+            <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              เปิด VAT 7% เป็นค่าเริ่มต้น
+            </div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              เปิดอัตโนมัติทุกครั้งที่เริ่มคิดเงินรายการใหม่
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDefaultVat((v) => !v)}
+            aria-pressed={defaultVat}
+            className={`min-h-[40px] rounded-xl px-4 text-xs font-bold transition-colors ${
+              defaultVat
+                ? 'bg-blue-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            {defaultVat ? 'เปิดอยู่' : 'ปิดอยู่'}
+          </button>
+        </div>
+
+        {/* Saved Summary Card */}
+        <div className="rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 text-xs space-y-1">
+          <div className="font-bold text-slate-700 dark:text-slate-200">ข้อมูลที่บันทึกไว้ปัจจุบัน</div>
+          <div className="text-slate-600 dark:text-slate-400">
+            ร้าน: <strong className="text-slate-900 dark:text-white">{settings.shopName}</strong>
+            {settings.shopPhone ? ` · โทร ${settings.shopPhone}` : ''}
+          </div>
+          <div className="text-slate-600 dark:text-slate-400">
+            พร้อมเพย์ ({settings.promptPayType === 'national_id' ? 'บัตรประชาชน' : 'เบอร์มือถือ'}):{' '}
+            <strong className="font-mono text-slate-900 dark:text-white">
+              {settings.promptPayNumber ? formatPromptPayDisplay(settings.promptPayNumber) : 'ยังไม่ได้ตั้งค่า'}
+            </strong>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-500"
+        >
+          <Check className="h-4 w-4" />
+          <span>บันทึกข้อมูลร้านค้าและพร้อมเพย์</span>
+        </button>
+      </form>
+
+      {/* Theme, Sound & Haptics (BUG 04, 05, 07, 14) */}
+      <div className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+        <div className="text-sm font-bold text-slate-900 dark:text-white">หน้าจอ เสียง และระบบสั่น</div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => void handleThemeToggle('dark')}
+            className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+              settings.theme === 'dark'
+                ? 'bg-slate-900 text-white border-emerald-500'
+                : 'bg-slate-50 text-slate-700 border-slate-200'
+            }`}
+          >
+            <Moon className="h-4 w-4" />
+            <span>โหมดมืด (Dark)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleThemeToggle('light')}
+            className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+              settings.theme === 'light'
+                ? 'bg-white text-slate-900 border-emerald-500 shadow-sm'
+                : 'bg-slate-800 text-slate-300 border-slate-700'
+            }`}
+          >
+            <Sun className="h-4 w-4" />
+            <span>โหมดสว่าง (Light)</span>
+          </button>
+        </div>
+
+        {/* Voice Announcement Setting (BUG 04) */}
+        <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-start gap-2.5">
+            <Volume2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+            <div>
+              <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                เสียงประกาศยอดรับชำระเงิน (ภาษาไทย)
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                ประกาศยอดเงินเมื่อบันทึกการชำระเงินสำเร็จ
+              </div>
+              <button
+                type="button"
+                onClick={() => void speakThaiText('รับชำระเงิน จำนวน 100 บาท เรียบร้อยแล้ว ขอบคุณครับ', true)}
+                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                ทดสอบเสียงประกาศ
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleVoiceToggle()}
+            aria-pressed={settings.voiceEnabled}
+            className={`min-h-[40px] shrink-0 rounded-xl px-4 text-xs font-bold transition-colors ${
+              settings.voiceEnabled
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            {settings.voiceEnabled ? 'เปิดอยู่' : 'ปิดอยู่'}
+          </button>
+        </div>
+
+        {/* Calculator Button Sound Setting (BUG 14) */}
+        <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-start gap-2.5">
+            <Volume2 className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+            <div>
+              <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                เสียงกดปุ่มเครื่องคิดเลข
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                เสียงตัวเลข เครื่องหมาย ลบ และเท่ากับ (ไม่รบกวนเสียงประกาศ)
+              </div>
+              <button
+                type="button"
+                onClick={() => playCalcSound('equals', true)}
+                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                ทดสอบเสียงปุ่มกด
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleCalcSoundToggle()}
+            aria-pressed={settings.calcSoundEnabled}
+            className={`min-h-[40px] shrink-0 rounded-xl px-4 text-xs font-bold transition-colors ${
+              settings.calcSoundEnabled
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            {settings.calcSoundEnabled ? 'เปิดอยู่' : 'ปิดอยู่'}
+          </button>
+        </div>
+
+        {/* Haptic Feedback Setting (BUG 05) */}
+        <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-start gap-2.5">
+            <Vibrate className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+            <div>
+              <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                สั่นเมื่อกดปุ่ม (Haptic Feedback)
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                สั่นเมื่อกดปุ่มสำคัญ บันทึกสำเร็จ และรับชำระเงิน
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleHapticToggle()}
+            aria-pressed={settings.hapticEnabled}
+            data-haptic="none"
+            className={`min-h-[40px] shrink-0 rounded-xl px-4 text-xs font-bold transition-colors ${
+              settings.hapticEnabled
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            {settings.hapticEnabled ? 'เปิดอยู่' : 'ปิดอยู่'}
+          </button>
+        </div>
+      </div>
+
+      {/* Unified Export / Backup / Restore / Clear (BUG 02 & BUG 10) */}
+      <div className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <DatabaseBackup className="h-4 w-4 text-blue-500" />
+            <span>ส่งออกข้อมูล & สำรองข้อมูล ({transactions.length} รายการ)</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (!ensureHasTransactions()) return;
+              try {
+                exportTransactionsToXLSX(transactions);
+                showMsg('ok', 'ส่งออกไฟล์ Excel (.xlsx) ประวัติการขายแล้ว');
+              } catch (err) {
+                showMsg('err', err instanceof Error ? err.message : 'ส่งออก Excel ไม่สำเร็จ');
+              }
+            }}
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-500"
+          >
+            <FileSpreadsheet className="h-4 w-4 shrink-0" />
+            <span>Excel (.xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!ensureHasTransactions()) return;
+              try {
+                exportReportSummaryToXLSX(buildReportExportData());
+                showMsg('ok', 'ส่งออกรายงานสรุปยอด Excel (.xlsx) แล้ว');
+              } catch (err) {
+                showMsg('err', err instanceof Error ? err.message : 'ส่งออกรายงาน Excel ไม่สำเร็จ');
+              }
+            }}
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 text-xs font-bold text-white hover:bg-teal-500"
+          >
+            <FileSpreadsheet className="h-4 w-4 shrink-0" />
+            <span>รายงาน .xlsx</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!ensureHasTransactions()) return;
+              try {
+                exportTransactionsToCSV(transactions);
+                showMsg('ok', 'ส่งออกไฟล์ CSV (ภาษาไทย) แล้ว');
+              } catch (err) {
+                showMsg('err', err instanceof Error ? err.message : 'ส่งออก CSV ไม่สำเร็จ');
+              }
+            }}
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-3 text-xs font-bold text-white hover:bg-slate-700"
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            <span>CSV ภาษาไทย</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!ensureHasTransactions()) return;
+              try {
+                exportTransactionsToPDF(transactions, 'รายการทั้งหมด');
+                showMsg('ok', 'ส่งออกไฟล์ PDF ประวัติการขายแล้ว');
+              } catch {
+                showMsg('err', 'ไม่สามารถสร้างไฟล์ PDF ได้');
+              }
+            }}
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 text-xs font-bold text-white hover:bg-blue-500"
+          >
+            <FileText className="h-4 w-4 shrink-0" />
+            <span>PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              if (!ensureHasTransactions()) return;
+              try {
+                await exportTransactionsToPNG(transactions, 'รายการทั้งหมด');
+                showMsg('ok', 'ส่งออกไฟล์รูปภาพ PNG แล้ว');
+              } catch {
+                showMsg('err', 'ไม่สามารถสร้างไฟล์ PNG ได้');
+              }
+            }}
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
+          >
+            <FileImage className="h-4 w-4 shrink-0" />
+            <span>รูป PNG</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              if (!ensureHasTransactions()) return;
+              try {
+                await exportTransactionsToJPG(transactions, 'รายการทั้งหมด');
+                showMsg('ok', 'ส่งออกไฟล์รูปภาพ JPG แล้ว');
+              } catch {
+                showMsg('err', 'ไม่สามารถสร้างไฟล์ JPG ได้');
+              }
+            }}
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 text-xs font-bold text-slate-950 hover:bg-amber-400"
+          >
+            <FileImage className="h-4 w-4 shrink-0" />
+            <span>รูป JPG</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={() => {
+              exportBackupJSON(settings, transactions);
+              showMsg('ok', 'สำรองข้อมูล JSON เรียบร้อย');
+            }}
+            className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-500"
+          >
+            <Download className="h-4 w-4" />
+            <span>สำรองข้อมูลทั้งหมด (JSON)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 px-4 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <Upload className="h-4 w-4" />
+            <span>นำเข้าข้อมูลสำรอง (JSON)</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => void handleImportFile(e)}
+            className="hidden"
+          />
+        </div>
+
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+          {confirmClear ? (
+            <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3.5 space-y-2.5">
+              <p className="text-xs font-bold text-rose-600 dark:text-rose-400">
+                ยืนยันล้างประวัติการคิดเงินทั้งหมด ({transactions.length} รายการ)? การกระทำนี้ไม่สามารถกู้คืนได้หากไม่ได้สำรอง JSON ไว้
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="min-h-[42px] rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold"
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await onClearHistory();
+                    setConfirmClear(false);
+                    showMsg('ok', 'ล้างประวัติการคิดเงินทั้งหมดเรียบร้อย');
+                  }}
+                  className="min-h-[42px] rounded-xl bg-rose-600 text-white text-xs font-bold"
+                >
+                  ยืนยันล้างข้อมูล
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={transactions.length === 0}
+              onClick={() => setConfirmClear(true)}
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40"
+            >
+              <Trash2 className="h-4 w-4" />
+              <span>ล้างประวัติทั้งหมด</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,89 @@
+                      
+name: Build SMART CASHIER 360 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Setup Android project & App Icons / Permissions
+        run: |
+          npx cap add android
+          mkdir -p assets
+          cp public/pwa-512x512.png assets/icon-only.png
+          cp public/pwa-maskable-512x512.png assets/icon-foreground.png
+          cp public/pwa-512x512.png assets/splash.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0B1120' --splashBackgroundColor '#0B1120' || true
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$dir"
+            if [ ! -f "android/app/src/main/res/$dir/ic_launcher.png" ]; then
+              cp public/pwa-512x512.png "android/app/src/main/res/$dir/ic_launcher.png"
+              cp public/pwa-maskable-512x512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+            fi
+          done
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            const perms = [
+              "<uses-permission android:name=\"android.permission.VIBRATE\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH\" android:maxSdkVersion=\"30\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH_ADMIN\" android:maxSdkVersion=\"30\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH_SCAN\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\" />",
+              "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />"
+            ];
+            for (const p of perms) {
+              const nameMatch = p.match(/android:name="([^"]+)"/)[1];
+              if (!xml.includes(nameMatch)) {
+                xml = xml.replace("<application", "    " + p + "\n    <application");
+              }
+            }
+            fs.writeFileSync(manifestPath, xml, "utf8");
+            const stringsPath = "android/app/src/main/res/values/strings.xml";
+            if (fs.existsSync(stringsPath)) {
+              let str = fs.readFileSync(stringsPath, "utf8");
+              str = str.replace(/<string name="app_name">.*?<\/string>/, "<string name=\"app_name\">SMART CASHIER 360</string>");
+              str = str.replace(/<string name="title_activity_main">.*?<\/string>/, "<string name=\"title_activity_main\">SMART CASHIER 360</string>");
+              fs.writeFileSync(stringsPath, str, "utf8");
+            }
+          '
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMART-CASHIER-360-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
