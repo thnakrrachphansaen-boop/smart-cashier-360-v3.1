@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: TypeScript validation
+        run: npm run lint
+
       - name: Prepare image processing
         run: npm install --no-save sharp
 
@@ -65,7 +68,7 @@ jobs:
           ];
           for (const permission of permissions) {
             const name = permission.match(/android:name="([^"]+)"/)[1];
-            if (!xml.includes(name)) xml = xml.replace('<application', `  ${permission}\\n    <application`);
+            if (!xml.includes(name)) xml = xml.replace('<application', `  ${permission}\n    <application`);
           }
           fs.writeFileSync(path, xml);
           NODE
