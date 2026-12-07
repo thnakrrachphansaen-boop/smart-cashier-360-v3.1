@@ -191,42 +191,69 @@ export function composeCanvasForThermalProfile(
 
 async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
   const safeName = fileName.replace(/[\\/:*?"<>|]+/g, '-');
+
+  // Android APK: save the generated document in the app cache and open
+  // the native share sheet so the user can save, print, or send the file.
   if (Capacitor.isNativePlatform()) {
-    const base64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('อ่านข้อมูลไฟล์เพื่อบันทึกไม่สำเร็จ'));
-      reader.onload = () => {
-        const result = String(reader.result || '');
-        const comma = result.indexOf(',');
-        if (comma < 0) reject(new Error('แปลงไฟล์เป็น Base64 ไม่สำเร็จ'));
-        else resolve(result.slice(comma + 1));
-      };
-      reader.readAsDataURL(blob);
-    });
-    await Filesystem.writeFile({
-      path: safeName,
-      data: base64,
-      directory: Directory.Cache,
-      recursive: true,
-    });
-    const saved = await Filesystem.getUri({ directory: Directory.Cache, path: safeName });
-    await Share.share({
-      title: safeName,
-      text: 'เอกสารพร้อมพิมพ์จาก SMART CASHIER 360',
-      files: [saved.uri],
-      dialogTitle: 'บันทึกหรือแชร์เอกสาร',
-    });
-    return;
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('อ่านข้อมูลไฟล์เพื่อบันทึกไม่สำเร็จ'));
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const comma = result.indexOf(',');
+          if (comma < 0) reject(new Error('แปลงไฟล์เป็น Base64 ไม่สำเร็จ'));
+          else resolve(result.slice(comma + 1));
+        };
+        reader.readAsDataURL(blob);
+      });
+
+      await Filesystem.writeFile({
+        path: safeName,
+        data: base64,
+        directory: Directory.Cache,
+        recursive: true,
+      });
+      const saved = await Filesystem.getUri({ directory: Directory.Cache, path: safeName });
+      await Share.share({
+        title: safeName,
+        text: 'เอกสารพร้อมพิมพ์จาก SMART CASHIER 360',
+        files: [saved.uri],
+        dialogTitle: 'บันทึกหรือแชร์เอกสาร',
+      });
+      return;
+    } catch (nativeError) {
+      // Continue to the browser delivery methods below. This is useful on
+      // WebViews where the native share provider is unavailable or restricted.
+      console.warn('Native file sharing failed; trying browser delivery.', nativeError);
+    }
   }
+
+  // Android Chrome and supported PWAs can share the generated file directly.
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const file = new File([blob], safeName, {
+      type: blob.type || 'application/octet-stream',
+    });
+    const shareData: ShareData = { title: safeName, files: [file] };
+    const canShareFiles =
+      typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
+    if (canShareFiles) {
+      await navigator.share(shareData);
+      return;
+    }
+  }
+
+  // Standard browser download fallback.
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = safeName;
   anchor.rel = 'noopener';
+  anchor.style.display = 'none';
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 export async function exportComposedCanvasAsPNG(
