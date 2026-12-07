@@ -100,7 +100,8 @@ export async function connectBluetoothPrinter(
     await BleClient.initialize({ androidNeverForLocation: true });
     const device = await BleClient.requestDevice({ services: KNOWN_PRINTER_SERVICES });
     try {
-      await BleClient.connect(device.deviceId, (deviceId) => {
+      try {
+        await BleClient.connect(device.deviceId, (deviceId) => {
         if (activeNativeDeviceId === deviceId) {
           activeNativeConnected = false;
           activeNativeDeviceId = '';
@@ -108,7 +109,20 @@ export async function connectBluetoothPrinter(
           activeServiceUuid = '';
           if (onDisconnected) onDisconnected();
         }
-      });
+        });
+      } catch (_firstConnectError) {
+        // Android may retain a stale GATT connection from a previous attempt.
+        await BleClient.disconnect(device.deviceId).catch(() => undefined);
+        await BleClient.connect(device.deviceId, (deviceId) => {
+          if (activeNativeDeviceId === deviceId) {
+            activeNativeConnected = false;
+            activeNativeDeviceId = '';
+            activeNativeCharacteristicUuid = '';
+            activeServiceUuid = '';
+            if (onDisconnected) onDisconnected();
+          }
+        });
+      }
       const services = await BleClient.getServices(device.deviceId);
       let selected: { serviceUuid: string; characteristicUuid: string; writeWithoutResponse: boolean } | null = null;
       for (const service of services) {
@@ -149,6 +163,7 @@ export async function connectBluetoothPrinter(
         connected: true,
       };
     } catch (error) {
+      await BleClient.disconnect(device.deviceId).catch(() => undefined);
       activeNativeConnected = false;
       activeNativeDeviceId = '';
       activeNativeCharacteristicUuid = '';
