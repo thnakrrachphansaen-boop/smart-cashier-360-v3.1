@@ -28,11 +28,22 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build web app
-        run: npm run build
-
       - name: Prepare image processing
         run: npm install --no-save sharp
+
+      - name: Generate app icons from the original calculator emblem
+        run: |
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          const source = 'public/icon.svg';
+          await sharp(source).resize(192,192).png().toFile('public/pwa-192x192.png');
+          await sharp(source).resize(512,512).png().toFile('public/pwa-512x512.png');
+          await sharp(source).resize(512,512).png().toFile('public/pwa-maskable-512x512.png');
+          await sharp(source).resize(180,180).png().toFile('public/apple-touch-icon.png');
+          NODE
+
+      - name: Build web app
+        run: npm run build
 
       - name: Setup Android project and generate launcher icons
         run: |
@@ -51,8 +62,10 @@ jobs:
             fs.mkdirSync(dir, { recursive: true });
             const png = await sharp('public/pwa-512x512.png').resize(pixels, pixels).png().toBuffer();
             const round = await sharp('public/pwa-maskable-512x512.png').resize(pixels, pixels).png().toBuffer();
+            const background = await sharp({ create: { width: 1, height: 1, channels: 4, background: '#0B1120' } }).png().toBuffer();
             fs.writeFileSync(`${dir}/ic_launcher.png`, png);
             fs.writeFileSync(`${dir}/ic_launcher_round.png`, round);
+            fs.writeFileSync(`${dir}/ic_launcher_background.png`, background);
           }
           NODE
           npx cap sync android
