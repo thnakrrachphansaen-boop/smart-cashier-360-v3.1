@@ -1,5 +1,6 @@
 name: Build SMART CASHIER 360 APK
 # Keep APK generation and TypeScript validation in one reproducible Android pipeline.
+# Rebuild trigger for GrabFood/GrabMart native-safe document export fix.
 
 on:
   workflow_dispatch:
