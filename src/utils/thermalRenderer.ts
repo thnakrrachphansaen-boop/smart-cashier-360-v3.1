@@ -213,7 +213,7 @@ async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
     await Share.share({
       title: safeName,
       text: 'เอกสารพร้อมพิมพ์จาก SMART CASHIER 360',
-      url: saved.uri,
+      files: [saved.uri],
       dialogTitle: 'บันทึกหรือแชร์เอกสาร',
     });
     return;
@@ -249,6 +249,17 @@ export async function exportComposedCanvasAsJPG(
   await deliverPrintFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`);
 }
 
+/**
+ * Deliver a jsPDF document through the same native-safe file path used by
+ * PNG/JPG exports. doc.save() relies on browser downloads and is unreliable
+ * inside Android WebView.
+ */
+export async function exportJsPdfDocument(doc: jsPDF, fileName: string): Promise<void> {
+  const pdfBlob = doc.output('blob');
+  if (!pdfBlob || pdfBlob.size === 0) throw new Error('ไม่สามารถสร้างไฟล์ PDF ได้');
+  await deliverPrintFile(pdfBlob, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`);
+}
+
 export async function exportComposedCanvasAsPDF(
   canvas: HTMLCanvasElement,
   widthMm: number,
@@ -268,6 +279,5 @@ export async function exportComposedCanvasAsPDF(
     if (i > 0) doc.addPage([widthMm, heightMm], orient);
     doc.addImage(imgData, 'PNG', 0, 0, widthMm, heightMm, undefined, 'FAST');
   }
-  const pdfBlob = doc.output('blob');
-  await deliverPrintFile(pdfBlob, fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`);
+  await exportJsPdfDocument(doc, fileName);
 }
