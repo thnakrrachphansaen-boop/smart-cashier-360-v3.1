@@ -73,6 +73,7 @@ import { triggerHaptic } from '../utils/haptics';
 import {
   composeCanvasForThermalProfile,
   exportComposedCanvasAsPNG,
+  exportJsPdfDocument,
 } from '../utils/thermalRenderer';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
@@ -864,7 +865,7 @@ export const GrabOrderBuilderPanel: React.FC<GrabOrderBuilderPanelProps> = ({
     }
   };
 
-  const handleExportQuickBagTagPdf = (targetOrder: GrabOrderRecord) => {
+  const handleExportQuickBagTagPdf = async (targetOrder: GrabOrderRecord) => {
     try {
       const mergedProfile: ThermalPrinterProfile = {
         ...activeProfile,
@@ -882,7 +883,10 @@ export const GrabOrderBuilderPanel: React.FC<GrabOrderBuilderPanelProps> = ({
       const orient = pw >= ph ? 'landscape' : 'portrait';
       const doc = new jsPDF({ orientation: orient, unit: 'mm', format: [pw, ph] });
       doc.addImage(composed.canvas.toDataURL('image/png'), 'PNG', 0, 0, pw, ph, undefined, 'FAST');
-      doc.save(`grab-${targetOrder.orderType}-${targetOrder.orderNumber.replace(/^#/, '')}.pdf`);
+      await exportJsPdfDocument(
+        doc,
+        `grab-${targetOrder.orderType}-${targetOrder.orderNumber.replace(/^#/, '')}.pdf`
+      );
       triggerHaptic('success');
       notify('ok', 'ส่งออก PDF ใบปะหน้าเรียบร้อยแล้ว');
     } catch (err) {
@@ -1019,7 +1023,7 @@ export const GrabOrderBuilderPanel: React.FC<GrabOrderBuilderPanelProps> = ({
     );
   };
 
-  const handleExportBatchPdf = () => {
+  const handleExportBatchPdf = async () => {
     if (batchQueue.length === 0) return;
     try {
       const mergedProfile: ThermalPrinterProfile = {
@@ -1058,7 +1062,7 @@ export const GrabOrderBuilderPanel: React.FC<GrabOrderBuilderPanelProps> = ({
           doc.addImage(imgData, 'PNG', 0, 0, pw, ph, undefined, 'FAST');
         }
       }
-      doc.save(`grab-orders-batch-${Date.now()}.pdf`);
+      await exportJsPdfDocument(doc, `grab-orders-batch-${Date.now()}.pdf`);
       triggerHaptic('success');
       notify('ok', `ส่งออก PDF คิวออเดอร์ (${batchQueue.length} รายการ) เรียบร้อยแล้ว`);
     } catch (err) {
@@ -2047,7 +2051,7 @@ export const GrabOrderBuilderPanel: React.FC<GrabOrderBuilderPanelProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleExportQuickBagTagPdf(activePreviewOrder)}
+                      onClick={() => void handleExportQuickBagTagPdf(activePreviewOrder)}
                       className="min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold"
                     >
                       <FileText className="h-3.5 w-3.5" /> PDF
@@ -2378,7 +2382,7 @@ export const GrabOrderBuilderPanel: React.FC<GrabOrderBuilderPanelProps> = ({
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={handleExportBatchPdf}
+                      onClick={() => void handleExportBatchPdf()}
                       className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold"
                     >
                       <FileText className="h-3.5 w-3.5" /> ส่งออก PDF คิว
