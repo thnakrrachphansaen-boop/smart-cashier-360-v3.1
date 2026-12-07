@@ -255,7 +255,7 @@ export async function exportComposedCanvasAsPDF(
   heightMm: number,
   copies: number,
   fileName: string
-): void {
+): Promise<void> {
   const imgData = canvas.toDataURL('image/png');
   const orient = widthMm >= heightMm ? 'landscape' : 'portrait';
   const doc = new jsPDF({
