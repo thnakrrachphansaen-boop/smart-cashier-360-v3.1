@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
+import '../safe-area-fix.css';
 
 // Register PWA Service Worker in production HTTP/HTTPS web builds; clean up any stale dev SW in dev preview
 try {
