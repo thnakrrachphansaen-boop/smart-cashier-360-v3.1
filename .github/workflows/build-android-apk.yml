@@ -76,7 +76,7 @@ jobs:
             const fs = require("fs");
             const p = "android/app/src/main/res/values/strings.xml";
             let s = fs.readFileSync(p, "utf8");
-            s = s.replace(/<string name="app_name">.*?<\/string>/, "<string name=\"app_name\">SMART CASHIER 360</string>");
+            s = s.replace(/<string name="app_name">.*?<\\/string>/, "<string name=\"app_name\">SMART CASHIER&#10;360</string>");
             s = s.replace(/<string name="title_activity_main">.*?<\/string>/, "<string name=\"title_activity_main\">SMART CASHIER 360</string>");
             fs.writeFileSync(p, s);
           '
