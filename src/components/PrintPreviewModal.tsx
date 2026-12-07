@@ -230,13 +230,16 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   };
 
   const handleExportDoc = async (fmt: 'pdf' | 'png' | 'jpg') => {
-    if (!composedCanvasRef.current || !dims || !activeProfile) return;
+    if (isRendering || !composedCanvasRef.current || !dims || !activeProfile) {
+      setFeedback({ type: 'info', text: 'กำลังเตรียมเอกสาร กรุณารอสักครู่แล้วลองใหม่' });
+      return;
+    }
     try {
       const cleanName = `${fileBaseName}-${dims.pageWidthMm}x${dims.pageHeightMm}mm`;
       if (fmt === 'png') await exportComposedCanvasAsPNG(composedCanvasRef.current, cleanName);
       if (fmt === 'jpg') await exportComposedCanvasAsJPG(composedCanvasRef.current, cleanName);
       if (fmt === 'pdf') {
-        exportComposedCanvasAsPDF(
+        await exportComposedCanvasAsPDF(
           composedCanvasRef.current,
           dims.pageWidthMm,
           dims.pageHeightMm,
@@ -693,6 +696,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
+                    disabled={isRendering || !previewUrl || !dims}
                     onClick={() => void handleExportDoc('pdf')}
                     className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold"
                   >
@@ -700,6 +704,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   </button>
                   <button
                     type="button"
+                    disabled={isRendering || !previewUrl || !dims}
                     onClick={() => void handleExportDoc('png')}
                     className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold"
                   >
@@ -707,6 +712,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   </button>
                   <button
                     type="button"
+                    disabled={isRendering || !previewUrl || !dims}
                     onClick={() => void handleExportDoc('jpg')}
                     className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold"
                   >

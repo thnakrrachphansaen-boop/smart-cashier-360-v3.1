@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   build:
@@ -28,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: TypeScript validation
+        run: npm run lint
+
       - name: Prepare image processing
         run: npm install --no-save sharp
 
@@ -48,6 +54,24 @@ jobs:
       - name: Setup Android project and generate launcher icons
         run: |
           npx cap add android
+          # Android 12+ BLE permissions; legacy permissions are capped at API 30.
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(path, 'utf8');
+          const permissions = [
+            '<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />',
+            '<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />',
+            '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />',
+            '<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
+            '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />'
+          ];
+          for (const permission of permissions) {
+            const name = permission.match(/android:name="([^"]+)"/)[1];
+            if (!xml.includes(name)) xml = xml.replace('<application', `  ${permission}\n    <application`);
+          }
+          fs.writeFileSync(path, xml);
+          NODE
           mkdir -p assets
           cp public/pwa-512x512.png assets/icon-only.png
           cp public/pwa-maskable-512x512.png assets/icon-foreground.png

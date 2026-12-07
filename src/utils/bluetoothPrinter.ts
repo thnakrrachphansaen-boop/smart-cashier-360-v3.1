@@ -1,4 +1,6 @@
 import { BluetoothPrinterSettings, PrinterProtocol } from '../types/label';
+import { Capacitor } from '@capacitor/core';
+import { BleClient } from '@capacitor-community/bluetooth-le';
 import { ThermalPrinterProfile } from '../types/printer';
 import { DARKNESS_PRESETS } from './printerStorage';
 
@@ -52,8 +54,15 @@ const KNOWN_PRINTER_SERVICES = [
 let activeDevice: BluetoothWebDevice | null = null;
 let activeCharacteristic: BluetoothRemoteGATTCharacteristicLike | null = null;
 let activeServiceUuid = '';
+let activeNativeDeviceId = '';
+let activeNativeDeviceName = '';
+let activeNativeCharacteristicUuid = '';
+let activeNativeWriteWithoutResponse = false;
+let activeNativeConnected = false;
+let activeNativeMtu = 23;
 
 export function isWebBluetoothSupported(): boolean {
+  if (Capacitor.isNativePlatform()) return true;
   return (
     typeof navigator !== 'undefined' &&
     'bluetooth' in navigator &&
@@ -63,6 +72,15 @@ export function isWebBluetoothSupported(): boolean {
 }
 
 export function getActivePrinterState(): ConnectedBluetoothPrinter | null {
+  if (activeNativeConnected && activeNativeDeviceId && activeNativeCharacteristicUuid) {
+    return {
+      deviceName: activeNativeDeviceName || 'เครื่องพิมพ์ BLE',
+      deviceId: activeNativeDeviceId,
+      serviceUuid: activeServiceUuid,
+      characteristicUuid: activeNativeCharacteristicUuid,
+      connected: true,
+    };
+  }
   if (!activeDevice || !activeCharacteristic || !activeDevice.gatt?.connected) {
     return null;
   }
@@ -78,6 +96,82 @@ export function getActivePrinterState(): ConnectedBluetoothPrinter | null {
 export async function connectBluetoothPrinter(
   onDisconnected?: () => void
 ): Promise<ConnectedBluetoothPrinter> {
+  if (Capacitor.isNativePlatform()) {
+    await BleClient.initialize({ androidNeverForLocation: true });
+    const device = await BleClient.requestDevice({ services: KNOWN_PRINTER_SERVICES });
+    try {
+      try {
+        await BleClient.connect(device.deviceId, (deviceId) => {
+        if (activeNativeDeviceId === deviceId) {
+          activeNativeConnected = false;
+          activeNativeDeviceId = '';
+          activeNativeCharacteristicUuid = '';
+          activeServiceUuid = '';
+          if (onDisconnected) onDisconnected();
+        }
+        });
+      } catch (_firstConnectError) {
+        // Android may retain a stale GATT connection from a previous attempt.
+        await BleClient.disconnect(device.deviceId).catch(() => undefined);
+        await BleClient.connect(device.deviceId, (deviceId) => {
+          if (activeNativeDeviceId === deviceId) {
+            activeNativeConnected = false;
+            activeNativeDeviceId = '';
+            activeNativeCharacteristicUuid = '';
+            activeServiceUuid = '';
+            if (onDisconnected) onDisconnected();
+          }
+        });
+      }
+      const services = await BleClient.getServices(device.deviceId);
+      let selected: { serviceUuid: string; characteristicUuid: string; writeWithoutResponse: boolean } | null = null;
+      for (const service of services) {
+        for (const characteristic of service.characteristics) {
+          if (characteristic.properties.write || characteristic.properties.writeWithoutResponse) {
+            selected = {
+              serviceUuid: service.uuid,
+              characteristicUuid: characteristic.uuid,
+              writeWithoutResponse: characteristic.properties.writeWithoutResponse,
+            };
+            break;
+          }
+        }
+        if (selected) break;
+      }
+      if (!selected) {
+        await BleClient.disconnect(device.deviceId);
+        throw new Error('เชื่อมต่อได้แต่ไม่พบช่อง GATT สำหรับส่งข้อมูลพิมพ์ เครื่องพิมพ์อาจใช้ Bluetooth Classic หรือโปรโตคอลเฉพาะ');
+      }
+      activeDevice = null;
+      activeCharacteristic = null;
+      activeNativeDeviceId = device.deviceId;
+      activeNativeDeviceName = device.name || 'เครื่องพิมพ์ BLE';
+      activeServiceUuid = selected.serviceUuid;
+      activeNativeCharacteristicUuid = selected.characteristicUuid;
+      activeNativeWriteWithoutResponse = selected.writeWithoutResponse;
+      activeNativeConnected = true;
+      try {
+        activeNativeMtu = await BleClient.getMtu(device.deviceId);
+      } catch {
+        activeNativeMtu = 23;
+      }
+      return {
+        deviceName: activeNativeDeviceName,
+        deviceId: activeNativeDeviceId,
+        serviceUuid: selected.serviceUuid,
+        characteristicUuid: selected.characteristicUuid,
+        connected: true,
+      };
+    } catch (error) {
+      await BleClient.disconnect(device.deviceId).catch(() => undefined);
+      activeNativeConnected = false;
+      activeNativeDeviceId = '';
+      activeNativeCharacteristicUuid = '';
+      activeServiceUuid = '';
+      throw error;
+    }
+  }
+
   if (!isWebBluetoothSupported()) {
     throw new Error(
       'เบราว์เซอร์หรือ WebView นี้ไม่รองรับ Web Bluetooth BLE (สำหรับเครื่องพิมพ์ Bluetooth Classic SPP, USB หรือ NIIMBOT ที่ใช้โปรโตคอลเฉพาะ ต้องใช้ Native Android Plugin/SDK)'
@@ -148,6 +242,16 @@ export async function connectBluetoothPrinter(
 }
 
 export function disconnectBluetoothPrinter(): void {
+  if (activeNativeDeviceId) {
+    const deviceId = activeNativeDeviceId;
+    activeNativeConnected = false;
+    activeNativeDeviceId = '';
+    activeNativeDeviceName = '';
+    activeNativeCharacteristicUuid = '';
+    activeNativeWriteWithoutResponse = false;
+    activeServiceUuid = '';
+    void BleClient.disconnect(deviceId).catch(() => undefined);
+  }
   try {
     activeDevice?.gatt?.disconnect();
   } catch {
@@ -350,6 +454,27 @@ async function writeBlePayload(
   payload: Uint8Array,
   onCancelCheck?: () => boolean
 ): Promise<void> {
+  if (activeNativeConnected && activeNativeDeviceId && activeNativeCharacteristicUuid) {
+    const deviceId = activeNativeDeviceId;
+    const serviceUuid = activeServiceUuid;
+    const characteristicUuid = activeNativeCharacteristicUuid;
+    const chunkSize = Math.max(20, Math.min(180, activeNativeMtu - 3));
+    for (let offset = 0; offset < payload.length; offset += chunkSize) {
+      if (onCancelCheck?.()) throw new Error('ผู้ใช้ยกเลิกการพิมพ์แล้ว');
+      if (!activeNativeConnected || activeNativeDeviceId !== deviceId) {
+        throw new Error('การเชื่อมต่อเครื่องพิมพ์ BLE หลุดระหว่างส่งข้อมูล');
+      }
+      const chunk = payload.slice(offset, offset + chunkSize);
+      const view = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+      if (activeNativeWriteWithoutResponse) {
+        await BleClient.writeWithoutResponse(deviceId, serviceUuid, characteristicUuid, view);
+      } else {
+        await BleClient.write(deviceId, serviceUuid, characteristicUuid, view);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    return;
+  }
   if (!activeCharacteristic || !activeDevice?.gatt?.connected) {
     throw new Error('ยังไม่ได้เชื่อมต่อเครื่องพิมพ์ Bluetooth');
   }
