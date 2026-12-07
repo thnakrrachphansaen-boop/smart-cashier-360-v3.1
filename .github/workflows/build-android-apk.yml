@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - fix/safe-area-mobile-display
 
 jobs:
   build:
