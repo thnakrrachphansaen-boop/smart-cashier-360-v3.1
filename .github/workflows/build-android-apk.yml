@@ -31,23 +31,8 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Generate NEW app icons from public/icon.svg
-        run: |
-          npm install --no-save sharp
-          node --input-type=module <<'NODE'
-          import sharp from 'sharp';
-          import fs from 'node:fs';
-          const source = 'public/icon.svg';
-          if (!fs.existsSync(source)) throw new Error('Missing new app icon: public/icon.svg');
-          const svg = fs.readFileSync(source);
-          await sharp(svg).resize(192, 192).png().toFile('public/pwa-192x192.png');
-          await sharp(svg).resize(512, 512).png().toFile('public/pwa-512x512.png');
-          // Keep the complete logo safely inside the Android adaptive-icon safe area.
-          await sharp({ create: { width: 512, height: 512, channels: 4, background: '#079b43' } })
-            .composite([{ input: await sharp(svg).resize(410, 410, { fit: 'contain' }).png().toBuffer(), gravity: 'centre' }])
-            .png().toFile('public/pwa-maskable-512x512.png');
-          await sharp(svg).resize(180, 180).png().toFile('public/apple-touch-icon.png');
-          NODE
+      - name: Prepare image processing
+        run: npm install --no-save sharp
 
       - name: Setup Android project and generate launcher icons
         run: |
@@ -56,8 +41,8 @@ jobs:
           cp public/pwa-512x512.png assets/icon-only.png
           cp public/pwa-maskable-512x512.png assets/icon-foreground.png
           cp public/pwa-512x512.png assets/splash.png
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#079b43' --splashBackgroundColor '#0B1120'
-          # Force-generate every launcher density from the new icon; do not retain ZIP defaults.
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0B1120' --splashBackgroundColor '#0B1120'
+          # Generate launcher sizes from the ORIGINAL repository PNG assets; do not alter the logo.
           node --input-type=module <<'NODE'
           import sharp from 'sharp';
           import fs from 'node:fs';
@@ -91,5 +76,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SMART-CASHIER-360-APK-NEW-ICON
+          name: SMART-CASHIER-360-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
