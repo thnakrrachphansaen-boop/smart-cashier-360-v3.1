@@ -50,8 +50,9 @@ jobs:
             const dir = `android/app/src/main/res/mipmap-${density}`;
             fs.mkdirSync(dir, { recursive: true });
             const png = await sharp('public/pwa-512x512.png').resize(pixels, pixels).png().toBuffer();
+            const round = await sharp('public/pwa-maskable-512x512.png').resize(pixels, pixels).png().toBuffer();
             fs.writeFileSync(`${dir}/ic_launcher.png`, png);
-            fs.writeFileSync(`${dir}/ic_launcher_round.png`, png);
+            fs.writeFileSync(`${dir}/ic_launcher_round.png`, round);
           }
           NODE
           npx cap sync android
