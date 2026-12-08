@@ -78,6 +78,7 @@ export interface AppSettings {
   marqueeSpeed: number;
   marqueeDirection: 'left' | 'right' | 'up' | 'down';
   marqueeLoop: boolean;
+  marqueeBlink: boolean;
 }
 
 export interface BackupPayload {
