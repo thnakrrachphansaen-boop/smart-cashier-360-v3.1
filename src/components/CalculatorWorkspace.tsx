@@ -302,7 +302,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
 
             {settings.marqueeEnabled && settings.marqueeText.trim() && (
               <div
-                className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'}`}
+                className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlink ? 'sc360-marquee-blink' : ''}`} 
                 role="status"
                 aria-label="ข้อความประชาสัมพันธ์"
                 style={{
@@ -311,7 +311,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   fontSize: `${settings.marqueeFontSize}px`,
                 }}
               >
-                <span style={{ animationDuration: `${Math.max(5, 65 - settings.marqueeSpeed)}s` }}>{settings.marqueeText}</span>
+                <span style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}>{settings.marqueeText}</span>
               </div>
             )}
 
