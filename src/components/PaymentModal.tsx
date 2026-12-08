@@ -274,6 +274,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         amount: activeQrAmount,
         promptPayNumber: targetValidation.sanitized,
         shopName: settings.shopName,
+        accountName: settings.promptPayAccountName,
         transactionRefNo,
         timestampText: scanDateTime.fullText,
       });
@@ -498,7 +499,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           <p className="text-sm sm:text-base font-extrabold tracking-wide text-[#113F67]">
             Thai QR Payment · พร้อมเพย์
           </p>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 mb-3">{settings.shopName}</p>
+          <p className="text-xs sm:text-sm font-medium text-slate-500 mb-1">{settings.shopName}</p>
+          {settings.promptPayAccountName && <p className="text-sm font-bold text-slate-700 mb-3">ชื่อบัญชีรับเงิน: {settings.promptPayAccountName}</p>}
 
           <div className="rounded-3xl border-2 border-slate-200 bg-white p-3.5 sm:p-5 shadow-xl">
             <img
@@ -971,6 +973,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       ปิด QR
                     </button>
                   </div>
+                  {settings.promptPayAccountName && <p className="mb-2 text-xs font-bold text-slate-700">ชื่อบัญชีรับเงิน: {settings.promptPayAccountName}</p>}
                   <img
                     src={qrDataUrl}
                     alt="PromptPay QR Code"
