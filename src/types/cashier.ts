@@ -59,6 +59,7 @@ export interface TransactionRecord {
 export interface AppSettings {
   shopName: string;
   shopPhone: string;
+  promptPayAccountName: string;
   promptPayType: PromptPayType;
   promptPayNumber: string;
   defaultVatEnabled: boolean;
