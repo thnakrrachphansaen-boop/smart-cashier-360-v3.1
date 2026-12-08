@@ -222,14 +222,14 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
           type="button"
           onClick={() => selectOrderType('GF')}
           aria-pressed={orderType === 'GF'}
-          className={`min-h-[56px] rounded-2xl border px-3 py-3 flex items-center justify-center gap-2 font-black transition-colors ${
+          className={`min-h-[72px] rounded-2xl border px-3 py-2 flex items-center justify-center gap-2 font-black transition-colors ${
             orderType === 'GF'
               ? 'bg-[#065F46] text-white border-[#065F46]'
               : 'bg-white dark:bg-[#141C2F] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
           }`}
         >
           <UtensilsCrossed className="h-5 w-5" />
-          <span>#GF · GrabFood</span>
+          <span className="flex flex-col items-start leading-tight"><span>#GF · GrabFood</span><span className="mt-1 text-[11px] font-semibold opacity-90">พิมพ์ใบปะหน้าด่วน</span></span>
         </button>
 
         <button
@@ -243,7 +243,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
           }`}
         >
           <ShoppingBag className="h-5 w-5" />
-          <span>#GM · GrabMart</span>
+          <span className="flex flex-col items-start leading-tight"><span>#GM · GrabMart</span><span className="mt-1 text-[11px] font-semibold opacity-90">พิมพ์ใบปะหน้าด่วน</span></span>
         </button>
       </div>
 
