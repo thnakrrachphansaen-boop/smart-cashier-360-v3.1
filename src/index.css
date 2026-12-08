@@ -630,8 +630,7 @@
 .sc360-marquee-down > span { animation-name: sc360-marquee-down; animation-timing-function: linear; }
 .sc360-marquee-loop > span { animation-iteration-count: infinite; }
 .sc360-marquee-once > span { animation-iteration-count: 1; animation-fill-mode: forwards; }
-.sc360-marquee-left > span, .sc360-marquee-right > span { animation-duration: 20s; }
-.sc360-marquee-up > span, .sc360-marquee-down > span { animation-duration: 20s; }
+/* Duration is supplied inline from the saved marquee speed setting. */
 @keyframes sc360-marquee-left { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
 @keyframes sc360-marquee-right { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes sc360-marquee-up { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
