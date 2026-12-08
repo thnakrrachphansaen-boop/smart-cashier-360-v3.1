@@ -190,7 +190,7 @@ export function composeCanvasForThermalProfile(
 }
 
 // Shared delivery path for GrabFood/GrabMart exports and other generated print files.
-async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
+async function saveExportedFile(blob: Blob, fileName: string, mimeType: string = blob.type): Promise<void> {
   const safeName = fileName.replace(/[\\/:*?"<>|]+/g, '-');
 
   // Android APK: save the generated document in the app cache and open
@@ -233,7 +233,7 @@ async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
   // Android Chrome and supported PWAs can share the generated file directly.
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     const file = new File([blob], safeName, {
-      type: blob.type || 'application/octet-stream',
+      type: mimeType || blob.type || 'application/octet-stream',
     });
     const shareData: ShareData = { title: safeName, files: [file] };
     const canShareFiles =
@@ -263,7 +263,7 @@ export async function exportComposedCanvasAsPNG(
 ): Promise<void> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
-  await deliverPrintFile(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`);
+  await saveExportedFile(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`, 'image/png');
 }
 
 export async function exportComposedCanvasAsJPG(
@@ -282,7 +282,7 @@ export async function exportComposedCanvasAsJPG(
     flattened.toBlob(resolve, 'image/jpeg', 0.95)
   );
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ JPG ได้');
-  await deliverPrintFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`);
+  await saveExportedFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`, 'image/jpeg');
 }
 
 /**
@@ -293,7 +293,7 @@ export async function exportComposedCanvasAsJPG(
 export async function exportJsPdfDocument(doc: jsPDF, fileName: string): Promise<void> {
   const pdfBlob = doc.output('blob');
   if (!pdfBlob || pdfBlob.size === 0) throw new Error('ไม่สามารถสร้างไฟล์ PDF ได้');
-  await deliverPrintFile(pdfBlob, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`);
+  await saveExportedFile(pdfBlob, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`, 'application/pdf');
 }
 
 export async function exportComposedCanvasAsPDF(
