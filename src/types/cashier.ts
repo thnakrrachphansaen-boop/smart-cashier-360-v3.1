@@ -66,6 +66,8 @@ export interface AppSettings {
   hapticEnabled: boolean;
   voiceEnabled: boolean;
   calcSoundEnabled: boolean;
+  uiScale: 0.9 | 1 | 1.1 | 1.2;
+  layoutDensity: 'compact' | 'normal' | 'spacious';
 }
 
 export interface BackupPayload {
