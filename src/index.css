@@ -324,6 +324,7 @@
 .app-shell {
   min-height: 100dvh;
   height: auto;
+  overflow: visible;
   padding-top: env(safe-area-inset-top, 0px);
 }
 
@@ -358,7 +359,10 @@
   .content-scroll-under-bar {
     height: auto;
     min-height: 100dvh;
-    overflow-y: visible;
+    overflow-y: visible !important;
+  }
+  .content-scroll-under-bar {
+    flex: 0 0 auto;
   }
 
   .calculator-workspace-layout {
