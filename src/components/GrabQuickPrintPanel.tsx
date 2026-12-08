@@ -457,11 +457,11 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grab-quickprint-layout grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* LEFT: Ultra-Fast Order Entry & Keypad */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className="grab-quickprint-entry-column lg:col-span-7 space-y-3">
           {/* Type Switcher */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grab-quickprint-type-switcher grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => handleSelectOrderType('GF')}
@@ -500,7 +500,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
           </div>
 
           {/* Main Quick Card */}
-          <div className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 space-y-3.5 shadow-sm">
+          <div className="grab-quickprint-order-entry rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 space-y-3.5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Zap className="h-4 w-4 text-amber-500" />
@@ -741,8 +741,8 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
         </div>
 
         {/* RIGHT: Live Paper-Scaled Preview + 1-Tap Quick Print Buttons */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
+        <div className="grab-quickprint-preview-column lg:col-span-5 space-y-3">
+          <div className="grab-quickprint-preview-card rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold text-slate-900 dark:text-white">
                 ใบปะหน้าพร้อมพิมพ์ ({previewDims.w}×{previewDims.h} มม.)
