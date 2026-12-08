@@ -4,7 +4,6 @@ import {
   PlusCircle,
   Receipt,
   ShoppingBag,
-  Sticker,
   Zap,
 } from 'lucide-react';
 import { AppSettings } from '../types/cashier';
@@ -135,6 +134,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
           activeProfile={activeProfile}
           batchQueue={batchQueue}
           onBatchQueueChange={setBatchQueue}
+          onSwitchToLabelDesigner={onSwitchToLabelDesigner}
           onOpenFullBuilderWithOrder={(ord) => {
             setDraftOrderToLoad(ord);
             setSubTab('builder');
