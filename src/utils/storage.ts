@@ -21,6 +21,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
   calcSoundEnabled: true,
   uiScale: 1,
   layoutDensity: 'normal',
+  showDiscountControl: true,
+  showVatControl: true,
+  marqueeEnabled: true,
+  marqueeText: 'ยินดีต้อนรับ ขอบคุณที่ใช้บริการ',
+  marqueeFontSize: 14,
+  marqueeTextColor: '#FFFFFF',
+  marqueeBackgroundColor: '#14532D',
+  marqueeSpeed: 20,
+  marqueeDirection: 'left',
+  marqueeLoop: true,
 };
 
 function openDatabase(): Promise<IDBDatabase | null> {
@@ -113,6 +123,16 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
     calcSoundEnabled: raw?.calcSoundEnabled !== false,
     uiScale,
     layoutDensity,
+    showDiscountControl: raw?.showDiscountControl !== false,
+    showVatControl: raw?.showVatControl !== false,
+    marqueeEnabled: raw?.marqueeEnabled !== false,
+    marqueeText: typeof raw?.marqueeText === 'string' ? raw.marqueeText : DEFAULT_SETTINGS.marqueeText,
+    marqueeFontSize: Number.isFinite(raw?.marqueeFontSize) ? Math.min(32, Math.max(10, Number(raw?.marqueeFontSize))) : DEFAULT_SETTINGS.marqueeFontSize,
+    marqueeTextColor: typeof raw?.marqueeTextColor === 'string' ? raw.marqueeTextColor : DEFAULT_SETTINGS.marqueeTextColor,
+    marqueeBackgroundColor: typeof raw?.marqueeBackgroundColor === 'string' ? raw.marqueeBackgroundColor : DEFAULT_SETTINGS.marqueeBackgroundColor,
+    marqueeSpeed: Number.isFinite(raw?.marqueeSpeed) ? Math.min(60, Math.max(5, Number(raw?.marqueeSpeed))) : DEFAULT_SETTINGS.marqueeSpeed,
+    marqueeDirection: raw?.marqueeDirection === 'right' || raw?.marqueeDirection === 'up' || raw?.marqueeDirection === 'down' ? raw.marqueeDirection : 'left',
+    marqueeLoop: raw?.marqueeLoop !== false,
   };
 }
 
