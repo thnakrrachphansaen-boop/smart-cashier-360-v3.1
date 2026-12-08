@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   marqueeSpeed: 20,
   marqueeDirection: 'left',
   marqueeLoop: true,
+  marqueeBlinkMode: 'none',
   marqueeBlink: false,
 };
 
@@ -134,6 +135,12 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
     marqueeSpeed: Number.isFinite(raw?.marqueeSpeed) ? Math.min(120, Math.max(5, Number(raw?.marqueeSpeed))) : DEFAULT_SETTINGS.marqueeSpeed,
     marqueeDirection: raw?.marqueeDirection === 'right' || raw?.marqueeDirection === 'up' || raw?.marqueeDirection === 'down' ? raw.marqueeDirection : 'left',
     marqueeLoop: raw?.marqueeLoop !== false,
+    marqueeBlinkMode:
+      raw?.marqueeBlinkMode === 'border' || raw?.marqueeBlinkMode === 'text' || raw?.marqueeBlinkMode === 'none'
+        ? raw.marqueeBlinkMode
+        : raw?.marqueeBlink === true
+          ? 'text'
+          : DEFAULT_SETTINGS.marqueeBlinkMode,
     marqueeBlink: raw?.marqueeBlink === true,
   };
 }
