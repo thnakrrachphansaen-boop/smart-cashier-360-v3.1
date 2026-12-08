@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { PaymentMethod } from '../types/cashier';
 import { roundMoney } from './calculatorEngine';
-import { playCalcSound } from './soundEffects';
+import { playPaymentSuccessChime } from './soundEffects';
 
 const LS_VOICE_ENABLED_KEY = 'sc360_voice_enabled_v1';
 const LS_VOICE_VOLUME_KEY = 'voiceVolume';
@@ -274,8 +274,6 @@ export async function announcePaymentCompleted(options: {
     }
   }
 
-  const { playPaymentSuccessChime, setGlobalVoiceChimeEnabled } = await import('./soundEffects');
-  setGlobalVoiceChimeEnabled(true);
   playPaymentSuccessChime(globalVoiceVolume / 100);
   await new Promise((resolve) => setTimeout(resolve, 230));
   const text = buildPaymentAnnouncementText({
