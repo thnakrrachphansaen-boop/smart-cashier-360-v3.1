@@ -250,6 +250,7 @@ export function exportBackupJSON(settings: AppSettings, transactions: Transactio
 
 /**
  * Render PromptPay QR Card onto a crisp high-res PNG canvas for download/share.
+ * Optional account holder label is presentation-only and is not encoded in the PromptPay payload.
  */
 export async function renderPromptPayCardCanvas(options: {
   payload: string;
