@@ -1336,8 +1336,8 @@ html { font-size: 16px !important; }
   line-height: 1.15;
 }
 .calculator-shell .calculator-left-column > section:first-child .sc360-marquee > span {
-  font-size: clamp(1.15rem, 2.6vw, 1.9rem) !important;
-  line-height: 1.15;
+  font-size: clamp(1.15rem, 2.6vw, 2.4rem) !important;
+  line-height: 1.1;
 }
 .calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\/8 {
   min-height: clamp(100px, 14vh, 142px);
@@ -1353,7 +1353,7 @@ html { font-size: 16px !important; }
     height: clamp(38px, 7vh, 52px);
   }
   .calculator-shell .calculator-left-column > section:first-child .sc360-marquee > span {
-    font-size: clamp(1rem, 2.2vw, 1.5rem) !important;
+    font-size: clamp(1rem, 2.2vw, 1.6rem) !important;
   }
   .calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\/8 {
     min-height: clamp(78px, 15vh, 112px);
