@@ -78,6 +78,8 @@ export interface AppSettings {
   marqueeSpeed: number;
   marqueeDirection: 'left' | 'right' | 'up' | 'down';
   marqueeLoop: boolean;
+  /** none = no blink, border = blink the frame, text = blink only the text */
+  marqueeBlinkMode: 'none' | 'border' | 'text';
   marqueeBlink: boolean;
 }
 
