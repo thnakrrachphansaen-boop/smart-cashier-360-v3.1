@@ -451,6 +451,7 @@ export default function App() {
                 onSelectMethodAndPay={handleSelectMethodAndPay}
                 resetCounter={resetCounter}
                 calcSoundEnabled={settings.calcSoundEnabled}
+                settings={settings}
                 theme={settings.theme}
                 onToggleTheme={handleToggleTheme}
               />
