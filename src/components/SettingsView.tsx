@@ -350,16 +350,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3"
           >
             <option value="none">ไม่กระพริบ</option>
-            <option value="border">กรอบกระพริบ</option>
             <option value="text">ข้อความกระพริบ</option>
+            <option value="box">กล่องข้อความกระพริบ</option>
+            <option value="border">กรอบกระพริบ</option>
           </select>
         </label>
-        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : ''} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`, minHeight: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px` }}>
+        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : settings.marqueeBlinkMode === 'box' ? 'sc360-marquee-box-blink' : ''} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`, minHeight: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px` }}>
           <span className="font-bold" style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}>
             <span className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''} style={{ fontSize: `${settings.marqueeFontSize}px`, lineHeight: 1.05 }}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
           </span>
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · เลือกได้ว่าจะให้กรอบหรือข้อความกระพริบ</p>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · เลือกกระพริบได้ทั้งข้อความ กล่องข้อความ หรือกรอบ</p>
       </section>
 
       {/* Display size and layout density controls */}
