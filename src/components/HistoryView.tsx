@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Banknote, QrCode, Receipt, Search, Trash2, Wallet, X } from 'lucide-react';
+import { Banknote, Download, FileImage, FileSpreadsheet, FileText, QrCode, Receipt, Search, Trash2, Wallet, X } from 'lucide-react';
 import { PaymentMethod, TransactionRecord } from '../types/cashier';
 import { formatTHB } from '../utils/calculatorEngine';
-import { formatPaymentMethodThai, formatThaiDateTime } from '../utils/exportUtils';
+import { exportTransactionsToCSV, exportTransactionsToJPG, exportTransactionsToPDF, exportTransactionsToPNG, exportTransactionsToXLSX, formatPaymentMethodThai, formatThaiDateTime } from '../utils/exportUtils';
 
 interface HistoryViewProps {
   transactions: TransactionRecord[];
@@ -39,6 +39,20 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     });
   }, [transactions, methodFilter, dateFilter, searchQuery]);
 
+  const handleExport = async (format: 'xlsx' | 'csv' | 'pdf' | 'png' | 'jpg') => {
+    if (filtered.length === 0) return;
+    try {
+      const label = dateFilter ? `วันที่ ${dateFilter}` : methodFilter === 'all' ? 'รายการที่กรองไว้' : `ช่องทาง ${formatPaymentMethodThai(methodFilter)}`;
+      if (format === 'xlsx') exportTransactionsToXLSX(filtered);
+      if (format === 'csv') exportTransactionsToCSV(filtered);
+      if (format === 'pdf') await exportTransactionsToPDF(filtered, label);
+      if (format === 'png') await exportTransactionsToPNG(filtered, label);
+      if (format === 'jpg') await exportTransactionsToJPG(filtered, label);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'ส่งออกไฟล์ไม่สำเร็จ กรุณาลองอีกครั้ง');
+    }
+  };
+
   const methodIcon = (method: PaymentMethod) => {
     if (method === 'cash') return <Banknote className="h-4 w-4 text-emerald-500" />;
     if (method === 'qr') return <QrCode className="h-4 w-4 text-blue-500" />;
@@ -52,7 +66,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         <div>
           <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">ประวัติการคิดเงิน</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            ทั้งหมด {transactions.length} รายการ · แสดง {filtered.length} รายการ (ส่งออกข้อมูลได้ในหน้าตั้งค่า)
+            ทั้งหมด {transactions.length} รายการ · แสดง {filtered.length} รายการ
           </p>
         </div>
       </div>
@@ -110,6 +124,32 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               {tab.label}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Export filtered history directly from this page */}
+      <div className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">ส่งออกประวัติที่แสดง ({filtered.length})</span>
+          <span className="text-[10px] text-slate-500">บันทึกเป็นไฟล์ในอุปกรณ์</span>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          {([
+            { id: 'xlsx', label: 'Excel', icon: FileSpreadsheet },
+            { id: 'csv', label: 'CSV', icon: Download },
+            { id: 'pdf', label: 'PDF', icon: FileText },
+            { id: 'png', label: 'PNG', icon: FileImage },
+            { id: 'jpg', label: 'JPG', icon: FileImage },
+          ] as const).map((item) => {
+            const Icon = item.icon;
+            return (
+              <button key={item.id} type="button" disabled={filtered.length === 0}
+                onClick={() => void handleExport(item.id)}
+                className="flex min-h-[42px] items-center justify-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-2 text-xs font-bold text-slate-700 dark:text-slate-100 disabled:opacity-40">
+                <Icon className="h-3.5 w-3.5" />{item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
