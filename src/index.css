@@ -1448,3 +1448,163 @@ html { font-size: 16px !important; }
   }
   .calculator-shell .calculator-left-column { overflow: hidden; }
 }
+
+
+/* FINAL FIX: deterministic cashier viewport layout.
+   This block intentionally overrides the older conflicting layout experiments above. */
+.calculator-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100%;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+.calculator-shell > .content-scroll-under-bar {
+  flex: 1 1 0 !important;
+  width: 100%;
+  min-height: 0 !important;
+  height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-top: max(0.25rem, env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: 0.35rem !important;
+}
+.calculator-shell .calculator-workspace-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  gap: clamp(0.3rem, 0.8vh, 0.55rem) !important;
+}
+.calculator-shell .calculator-left-column {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: hidden !important;
+  gap: clamp(0.25rem, 0.65vh, 0.45rem) !important;
+}
+.calculator-shell .calculator-left-column > section:first-child {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: clamp(0.4rem, 1vh, 0.7rem) !important;
+}
+.calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+.calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] button {
+  min-height: clamp(38px, 5.5vh, 52px) !important;
+  max-height: 54px;
+  padding: 0.25rem 0.15rem !important;
+}
+.calculator-shell .calculator-right-column {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+.calculator-shell .calculator-right-column > section[aria-label="แป้นเครื่องคิดเลข"] {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  padding: clamp(0.35rem, 0.9vh, 0.65rem) !important;
+}
+.calculator-shell .calculator-keypad {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  grid-template-rows: repeat(5, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(0, 1fr) !important;
+  gap: clamp(0.2rem, 0.65vh, 0.45rem) !important;
+}
+.calculator-shell .calculator-keypad > button {
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  padding-block: 0.1rem !important;
+}
+.calculator-shell .calculator-keypad > button.row-span-2 {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.calculator-shell .calculator-payment-cta {
+  flex: 0 0 auto !important;
+  min-height: clamp(40px, 5.8vh, 52px) !important;
+  margin-top: 0.35rem !important;
+}
+.calculator-shell .calculator-payment-amount {
+  font-size: clamp(1.05rem, 3vh, 1.5rem) !important;
+}
+.calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\\/8 {
+  min-height: clamp(76px, 11vh, 112px) !important;
+  padding: clamp(0.45rem, 1vh, 0.8rem) !important;
+}
+.calculator-shell .calculator-left-column > section:first-child .sc360-marquee {
+  height: clamp(34px, 5.5vh, 56px) !important;
+  min-height: clamp(34px, 5.5vh, 56px) !important;
+  max-height: 56px;
+}
+.calculator-shell .calculator-left-column > section:first-child .sc360-marquee > span {
+  font-size: clamp(0.9rem, 2.5vh, 1.8rem) !important;
+}
+@media (orientation: landscape) {
+  .calculator-shell > .content-scroll-under-bar {
+    padding-inline: max(0.35rem, env(safe-area-inset-left, 0px)) max(0.35rem, env(safe-area-inset-right, 0px)) !important;
+  }
+  .calculator-shell .calculator-workspace-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: stretch;
+    gap: clamp(0.35rem, 1vw, 0.7rem) !important;
+  }
+  .calculator-shell .calculator-left-column,
+  .calculator-shell .calculator-right-column {
+    grid-row: 1;
+    height: 100% !important;
+  }
+  .calculator-shell .calculator-left-column { grid-column: 1; }
+  .calculator-shell .calculator-right-column { grid-column: 2; }
+  .calculator-shell .calculator-left-column > section:first-child {
+    flex: 1 1 0 !important;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .calculator-shell .calculator-left-column > section:first-child {
+    padding: 0.3rem !important;
+  }
+  .calculator-shell .calculator-left-column > section:first-child .sc360-marquee {
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+  .calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\\/8 {
+    min-height: 62px !important;
+    padding: 0.3rem !important;
+  }
+  .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] button {
+    min-height: 34px !important;
+  }
+  .calculator-shell .calculator-payment-cta {
+    min-height: 34px !important;
+  }
+}
