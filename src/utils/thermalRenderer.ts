@@ -233,6 +233,15 @@ export async function exportAndSaveFile(
     return;
   }
 
+  const anchorSupportsDownload = 'download' in document.createElement('a');
+  if (!anchorSupportsDownload && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const file = new File([blob], safeName, { type: mimeType });
+    if (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: safeName, text: 'ไฟล์จาก SMART CASHIER 360' });
+      return;
+    }
+  }
+
   const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
   const anchor = document.createElement('a');
   anchor.href = url;
