@@ -33,8 +33,9 @@ export function isVoiceAnnouncementSupported(): boolean {
   return (
     Capacitor.isNativePlatform() ||
     (typeof window !== 'undefined' &&
-      'speechSynthesis' in window &&
-      typeof SpeechSynthesisUtterance !== 'undefined')
+      (('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') ||
+        'AudioContext' in window ||
+        'webkitAudioContext' in (window as Window & { webkitAudioContext?: unknown })))
   );
 }
 
