@@ -3,6 +3,9 @@
 
 @layer base {
   :root {
+    --ui-scale: 1;
+    --layout-padding: 1rem;
+    --layout-gap: 0.75rem;
     --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", "Noto Sans Thai", ui-monospace, monospace;
   }
@@ -18,6 +21,7 @@
   }
 
   html {
+    font-size: calc(16px * var(--ui-scale, 1));
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -68,4 +72,40 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* =========================================================
+   Global UI scale and layout density
+   Safe-area variables/utilities are intentionally not scaled.
+   ========================================================= */
+
+/* Scale icons with the selected UI size while preserving their layout box. */
+.app-shell button svg,
+.app-shell [role="button"] svg {
+  transform: scale(var(--ui-scale, 1));
+  transform-origin: center;
+}
+
+/* Apply density to common card surfaces across all app sections. */
+.app-shell div[class*="rounded-"][class~="p-4"],
+.app-shell div[class*="rounded-"][class~="p-5"],
+.app-shell section[class*="rounded-"][class~="p-4"],
+.app-shell section[class*="rounded-"][class~="p-5"] {
+  padding: var(--layout-padding) !important;
+}
+
+/* Normalize common grid/flex gaps using the selected density. */
+.app-shell [class~="gap-2"],
+.app-shell [class~="gap-2.5"],
+.app-shell [class~="gap-3"],
+.app-shell [class~="gap-4"] {
+  gap: var(--layout-gap) !important;
+}
+
+/* Compact/normal/spacious vertical stacks (Tailwind space-y utilities). */
+.app-shell [class~="space-y-2"] > :not(:last-child),
+.app-shell [class~="space-y-3"] > :not(:last-child),
+.app-shell [class~="space-y-4"] > :not(:last-child) {
+  margin-block-end: var(--layout-gap) !important;
 }
