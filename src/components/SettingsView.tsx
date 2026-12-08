@@ -291,6 +291,46 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       )}
 
+      {/* Calculator controls and customer announcement marquee */}
+      <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">การแสดงผลหน้าเครื่องคิดเงิน</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">เลือกแสดงปุ่มส่วนลดและ VAT ภายในกรอบเครื่องคิดเลข</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" aria-pressed={settings.showDiscountControl} onClick={() => void onSaveSettings({ ...settings, showDiscountControl: !settings.showDiscountControl })} className={`min-h-[44px] rounded-xl border px-3 text-xs font-bold ${settings.showDiscountControl ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-slate-300 dark:border-slate-700'}`}>ส่วนลด: {settings.showDiscountControl ? 'แสดง' : 'ซ่อน'}</button>
+          <button type="button" aria-pressed={settings.showVatControl} onClick={() => void onSaveSettings({ ...settings, showVatControl: !settings.showVatControl })} className={`min-h-[44px] rounded-xl border px-3 text-xs font-bold ${settings.showVatControl ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-slate-300 dark:border-slate-700'}`}>VAT 7%: {settings.showVatControl ? 'แสดง' : 'ซ่อน'}</button>
+        </div>
+      </section>
+
+      <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">ข้อความประชาสัมพันธ์วิ่ง</h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">แสดงข้อความต้อนรับลูกค้าบนหน้าเครื่องคิดเงิน</p>
+          </div>
+          <button type="button" aria-pressed={settings.marqueeEnabled} onClick={() => void onSaveSettings({ ...settings, marqueeEnabled: !settings.marqueeEnabled })} className={`rounded-lg px-3 py-2 text-xs font-bold ${settings.marqueeEnabled ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>{settings.marqueeEnabled ? 'เปิด' : 'ปิด'}</button>
+        </div>
+        <label className="block space-y-1 text-xs font-semibold">
+          <span>ข้อความ</span>
+          <input value={settings.marqueeText} onChange={(e) => void onSaveSettings({ ...settings, marqueeText: e.target.value })} maxLength={180} className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3 text-sm" placeholder="เช่น ยินดีต้อนรับ ขอบคุณที่ใช้บริการ" />
+        </label>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label className="space-y-1 text-xs font-semibold"><span>ขนาดตัวอักษร</span><input type="number" min="10" max="32" value={settings.marqueeFontSize} onChange={(e) => void onSaveSettings({ ...settings, marqueeFontSize: Math.min(32, Math.max(10, Number(e.target.value) || 14)) })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2" /></label>
+          <label className="space-y-1 text-xs font-semibold"><span>ความเร็ว</span><input type="number" min="5" max="60" value={settings.marqueeSpeed} onChange={(e) => void onSaveSettings({ ...settings, marqueeSpeed: Math.min(60, Math.max(5, Number(e.target.value) || 20)) })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2" /></label>
+          <label className="space-y-1 text-xs font-semibold"><span>สีข้อความ</span><input type="color" value={settings.marqueeTextColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeTextColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
+          <label className="space-y-1 text-xs font-semibold"><span>สีพื้นหลัง</span><input type="color" value={settings.marqueeBackgroundColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeBackgroundColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="space-y-1 text-xs font-semibold"><span>ทิศทาง</span><select value={settings.marqueeDirection} onChange={(e) => void onSaveSettings({ ...settings, marqueeDirection: e.target.value as AppSettings['marqueeDirection'] })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2"><option value="left">ซ้าย</option><option value="right">ขวา</option><option value="up">ขึ้น</option><option value="down">ลง</option></select></label>
+          <label className="flex items-center gap-2 pt-4 text-xs font-semibold"><input type="checkbox" checked={settings.marqueeLoop} onChange={(e) => void onSaveSettings({ ...settings, marqueeLoop: e.target.checked })} />วนซ้ำต่อเนื่อง</label>
+        </div>
+        <div className="overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 p-3 text-center" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: settings.marqueeFontSize }}>
+          <span className="font-bold">{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
+        </div>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">การเปลี่ยนแปลงบันทึกลงเครื่องทันที · ตัวอย่างสีและขนาดด้านบน</p>
+      </section>
+
       {/* Display size and layout density controls */}
       <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
         <div>
