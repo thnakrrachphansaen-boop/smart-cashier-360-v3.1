@@ -391,7 +391,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
           )}
 
           {/* Desktop inline Discount / Items panels (hidden on small screens where modals are used) */}
-          {showOptions && (
+          {showOptions && showDiscountControl && (
             <div className="hidden lg:block mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-[#0B1120] p-1 shrink-0">
