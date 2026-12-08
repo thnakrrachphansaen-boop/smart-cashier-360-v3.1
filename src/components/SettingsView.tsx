@@ -445,13 +445,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <span>ข้อมูลร้านค้า & พร้อมเพย์</span>
         </div>
 
+        {/* Keep shop and recipient identity side-by-side, with clear hierarchy and no overlapping fields. */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label
-              htmlFor="settings-shop-name"
-              className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
-            >
-              ชื่อร้านค้า (แสดงบนใบเสร็จและ QR)
+          <div className="min-w-0 rounded-xl border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/70 dark:bg-emerald-950/20 p-3">
+            <label htmlFor="settings-shop-name" className="mb-2 block text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
+              ชื่อร้านค้า
             </label>
             <input
               id="settings-shop-name"
@@ -459,43 +457,55 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
               placeholder="เช่น ร้านกาแฟสุขใจ"
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="min-h-[48px] w-full rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-[#0B1120] px-3.5 text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
+            <p className="mt-1.5 text-[11px] font-medium text-emerald-800/80 dark:text-emerald-300/80">ชื่อร้านที่แสดงบนใบเสร็จและ QR</p>
           </div>
 
-          <div>
-            <label
-              htmlFor="settings-shop-phone"
-              className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"
-            >
-              เบอร์โทรศัพท์ร้านค้า (แสดงบนใบเสร็จ)
+          <div className="min-w-0 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/70 dark:bg-blue-950/20 p-3">
+            <label htmlFor="settings-promptpay-account-name" className="mb-2 block text-sm font-extrabold text-blue-900 dark:text-blue-200">
+              ชื่อผู้รับเงิน / เจ้าของบัญชี
             </label>
             <input
-              id="settings-shop-phone"
-              type="tel"
-              inputMode="tel"
-              value={shopPhone}
-              onChange={(e) => setShopPhone(e.target.value)}
-              placeholder="เช่น 0812345678"
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              id="settings-promptpay-account-name"
+              type="text"
+              maxLength={60}
+              value={promptPayAccountName}
+              onChange={(e) => setPromptPayAccountName(e.target.value)}
+              placeholder="กรอกชื่อผู้รับเงิน"
+              className="min-h-[48px] w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#0B1120] px-3.5 text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            <p className="mt-1.5 text-[11px] font-medium text-blue-800/80 dark:text-blue-300/80">ชื่อผู้รับที่แสดงประกอบหน้าจอ QR</p>
           </div>
         </div>
 
-        <div>
-          <label htmlFor="settings-promptpay-account-name" className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
-            ชื่อบัญชีรับเงิน (แสดงบนหน้าจอ QR)
+        <div className="min-w-0">
+          <label htmlFor="settings-shop-phone" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+            เบอร์โทรศัพท์ร้านค้า (แสดงบนใบเสร็จ)
           </label>
           <input
-            id="settings-promptpay-account-name"
-            type="text"
-            maxLength={60}
-            value={promptPayAccountName}
-            onChange={(e) => setPromptPayAccountName(e.target.value)}
-            placeholder="เช่น ชื่อเจ้าของบัญชี"
-            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            id="settings-shop-phone"
+            type="tel"
+            inputMode="tel"
+            value={shopPhone}
+            onChange={(e) => setShopPhone(e.target.value)}
+            placeholder="เช่น 0812345678"
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">เป็นชื่อแสดงประกอบ QR เท่านั้น ไม่ได้เปลี่ยนชื่อเจ้าของบัญชีที่ธนาคารใช้ยืนยัน</p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] p-3">
+          <div className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">ตัวอย่างการแสดงผล</div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">ร้านค้า</div>
+              <div className="break-words text-base font-extrabold leading-snug text-slate-900 dark:text-white">{shopName.trim() || 'ชื่อร้านค้าของคุณ'}</div>
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">ผู้รับเงิน</div>
+              <div className="break-words text-base font-extrabold leading-snug text-blue-700 dark:text-blue-300">{promptPayAccountName.trim() || 'ชื่อผู้รับเงิน'}</div>
+            </div>
+          </div>
         </div>
 
         {/* PromptPay Type Selection (BUG 12) */}
