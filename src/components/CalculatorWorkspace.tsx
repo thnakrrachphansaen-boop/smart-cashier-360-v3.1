@@ -12,7 +12,7 @@ import {
   Trash2,
   Wallet,
 } from 'lucide-react';
-import { BillItem, DiscountType, PaymentMethod } from '../types/cashier';
+import { AppSettings, BillItem, DiscountType, PaymentMethod } from '../types/cashier';
 import { calculateBillSummary, evaluateExpression, formatTHB, roundMoney } from '../utils/calculatorEngine';
 import { triggerHaptic } from '../utils/haptics';
 import { playCalcSound } from '../utils/soundEffects';
@@ -33,6 +33,7 @@ interface CalculatorWorkspaceProps {
   resetCounter: number;
   calcSoundEnabled: boolean;
   theme?: 'dark' | 'light';
+  settings: AppSettings;
   onToggleTheme?: () => void;
 }
 
@@ -52,6 +53,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
   resetCounter,
   calcSoundEnabled,
   theme = 'dark',
+  settings,
   onToggleTheme,
 }) => {
   const [expression, setExpression] = useState<string>('');
@@ -280,35 +282,29 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowOptions((v) => !v)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${
-                    summary.discountAmount > 0
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  <Percent className="h-3.5 w-3.5" />
-                  <span>
-                    {summary.discountAmount > 0
-                      ? `ลด -฿${formatTHB(summary.discountAmount, false)}`
-                      : 'ส่วนลด'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setVatEnabled(!vatEnabled)}
-                  aria-pressed={vatEnabled}
-                  className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${
-                    vatEnabled
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  VAT 7% {vatEnabled ? 'เปิด' : 'ปิด'}
-                </button>
+                {settings.showDiscountControl && (
+                  <button
+                    type="button"
+                    onClick={() => setShowOptions((v) => !v)}
+                    aria-label="ตั้งค่าส่วนลด"
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                      summary.discountAmount > 0 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Percent className="h-3.5 w-3.5" />
+                    <span>{summary.discountAmount > 0 ? `ลด -฿${formatTHB(summary.discountAmount, false)}` : 'ส่วนลด'}</span>
+                  </button>
+                )}
+                {settings.showVatControl && (
+                  <button
+                    type="button"
+                    onClick={() => setVatEnabled(!vatEnabled)}
+                    aria-pressed={vatEnabled}
+                    className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${vatEnabled ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
+                  >
+                    VAT 7% {vatEnabled ? 'เปิด' : 'ปิด'}
+                  </button>
+                )}
 
                 {onToggleTheme && (
                   <button
@@ -327,6 +323,22 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                 )}
               </div>
             </div>
+
+            {settings.marqueeEnabled && settings.marqueeText.trim() && (
+              <div
+                className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'}`}
+                role="status"
+                aria-label="ข้อความประชาสัมพันธ์"
+                style={{
+                  color: settings.marqueeTextColor,
+                  backgroundColor: settings.marqueeBackgroundColor,
+                  fontSize: `${settings.marqueeFontSize}px`,
+                  animationDuration: `${Math.max(5, 120 - settings.marqueeSpeed * 1.8)}s`,
+                }}
+              >
+                <span>{settings.marqueeText}</span>
+              </div>
+            )}
 
             {/* Dominant Net Total - Enlarged for high-contrast visibility */}
             <div className="my-2 sm:my-3 flex w-full min-w-0 min-h-[96px] sm:min-h-[128px] items-center justify-between gap-2 rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-3 sm:px-5 sm:py-4">
