@@ -111,6 +111,22 @@ export default function App() {
     }
   }, [settings.theme]);
 
+  // Apply persistent UI scale and layout density to the entire app.
+  // Safe-area insets remain independent of these values.
+  useEffect(() => {
+    const root = document.documentElement;
+    const scale = settings.uiScale ?? 1;
+    const density = settings.layoutDensity ?? 'normal';
+    const densityValues = {
+      compact: { padding: '0.75rem', gap: '0.5rem' },
+      normal: { padding: '1rem', gap: '0.75rem' },
+      spacious: { padding: '1.25rem', gap: '1rem' },
+    } as const;
+    root.style.setProperty('--ui-scale', String(scale));
+    root.style.setProperty('--layout-padding', densityValues[density].padding);
+    root.style.setProperty('--layout-gap', densityValues[density].gap);
+  }, [settings.uiScale, settings.layoutDensity]);
+
   // Sync haptic, voice, and calculator sound preferences
   useEffect(() => {
     setGlobalHapticEnabled(settings.hapticEnabled);
