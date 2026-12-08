@@ -212,10 +212,10 @@ async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
       await Filesystem.writeFile({
         path: safeName,
         data: base64,
-        directory: Directory.Cache,
+        directory: Directory.Documents,
         recursive: true,
       });
-      const saved = await Filesystem.getUri({ directory: Directory.Cache, path: safeName });
+      const saved = await Filesystem.getUri({ directory: Directory.Documents, path: safeName });
       await Share.share({
         title: safeName,
         text: 'เอกสารพร้อมพิมพ์จาก SMART CASHIER 360',
@@ -270,8 +270,16 @@ export async function exportComposedCanvasAsJPG(
   canvas: HTMLCanvasElement,
   fileName: string
 ): Promise<void> {
+  const flattened = document.createElement('canvas');
+  flattened.width = canvas.width;
+  flattened.height = canvas.height;
+  const context = flattened.getContext('2d');
+  if (!context) throw new Error('ไม่สามารถเตรียมพื้นหลัง JPG ได้');
+  context.fillStyle = '#FFFFFF';
+  context.fillRect(0, 0, flattened.width, flattened.height);
+  context.drawImage(canvas, 0, 0);
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', 0.96)
+    flattened.toBlob(resolve, 'image/jpeg', 0.95)
   );
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ JPG ได้');
   await deliverPrintFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`);
