@@ -1426,7 +1426,7 @@ html { font-size: 16px !important; }
 }
 .calculator-shell .calculator-keypad > button { min-height: 0 !important; }
 .calculator-shell .calculator-left-column > section:first-child {
-  min-height: 0; overflow: auto; padding: clamp(0.45rem, 1vh, 0.75rem);
+  min-height: 0; overflow: hidden; padding: clamp(0.45rem, 1vh, 0.75rem);
 }
 .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] button {
   min-height: clamp(38px, 6vh, 54px);
@@ -1446,5 +1446,5 @@ html { font-size: 16px !important; }
   .calculator-shell .calculator-workspace-layout {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
   }
-  .calculator-shell .calculator-left-column { overflow: auto; }
+  .calculator-shell .calculator-left-column { overflow: hidden; }
 }
