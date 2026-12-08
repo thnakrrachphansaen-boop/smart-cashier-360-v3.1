@@ -322,9 +322,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <span className="flex justify-between text-[10px] text-slate-500"><span>เล็ก 10px</span><span>ใหญ่ 32px</span></span>
           </label>
           <label className="space-y-1 text-xs font-semibold">
-            <span className="flex items-center justify-between"><span>ความเร็วข้อความวิ่ง</span><strong>{settings.marqueeSpeed}/60</strong></span>
-            <input type="range" min="5" max="60" step="1" value={settings.marqueeSpeed} onChange={(e) => void onSaveSettings({ ...settings, marqueeSpeed: Number(e.target.value) })} className="w-full accent-emerald-500" />
-            <span className="flex justify-between text-[10px] text-slate-500"><span>ช้า</span><span>เร็ว</span></span>
+            <span className="flex items-center justify-between"><span>ความเร็วข้อความวิ่ง</span><strong>{Math.min(120, settings.marqueeSpeed)}/120</strong></span>
+            <input type="range" min="5" max="120" step="1" value={Math.min(120, settings.marqueeSpeed)} onChange={(e) => void onSaveSettings({ ...settings, marqueeSpeed: Math.min(120, Math.max(5, Number(e.target.value))) })} className="w-full accent-emerald-500" />
+            <span className="flex justify-between text-[10px] text-slate-500"><span>ช้า 5</span><span>เร็วสูงสุด 120</span></span>
           </label>
           <label className="space-y-1 text-xs font-semibold"><span>สีข้อความ</span><input type="color" value={settings.marqueeTextColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeTextColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
           <label className="space-y-1 text-xs font-semibold"><span>สีพื้นหลัง</span><input type="color" value={settings.marqueeBackgroundColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeBackgroundColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
@@ -342,10 +342,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <label className="space-y-1 text-xs font-semibold"><span>ทิศทาง</span><select value={settings.marqueeDirection} onChange={(e) => void onSaveSettings({ ...settings, marqueeDirection: e.target.value as AppSettings['marqueeDirection'] })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2"><option value="left">ซ้าย</option><option value="right">ขวา</option><option value="up">ขึ้น</option><option value="down">ลง</option></select></label>
           <label className="flex items-center gap-2 pt-4 text-xs font-semibold"><input type="checkbox" checked={settings.marqueeLoop} onChange={(e) => void onSaveSettings({ ...settings, marqueeLoop: e.target.checked })} />วนซ้ำต่อเนื่อง</label>
         </div>
-        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: settings.marqueeDirection === 'up' || settings.marqueeDirection === 'down' ? '64px' : '48px' }}>
-          <span className="font-bold" style={{ animationDuration: `${Math.max(5, 65 - settings.marqueeSpeed)}s` }}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
+        <label className="flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 px-3 text-xs font-semibold">
+          <input type="checkbox" checked={settings.marqueeBlink} onChange={(e) => void onSaveSettings({ ...settings, marqueeBlink: e.target.checked })} className="h-4 w-4 accent-emerald-500" />
+          เปิดเอฟเฟกต์ข้อความกระพริบขณะวิ่ง
+        </label>
+        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlink ? 'sc360-marquee-blink' : ''} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: settings.marqueeDirection === 'up' || settings.marqueeDirection === 'down' ? '64px' : '48px' }}>
+          <span className="font-bold" style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · ตัวอย่างด้านบนจะแสดงสี ขนาด ทิศทาง และความเร็วตามค่าที่เลือก</p>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · ความเร็วสูงสุด 120 · ตัวอย่างแสดงสี ขนาด ทิศทาง ความเร็ว และเอฟเฟกต์กระพริบ</p>
       </section>
 
       {/* Display size and layout density controls */}
