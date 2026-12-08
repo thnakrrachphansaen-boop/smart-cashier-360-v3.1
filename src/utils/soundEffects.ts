@@ -124,7 +124,7 @@ export function playCalcSound(
 
 /** Short, gentle payment confirmation chime. Uses the voice-volume channel, not keypad volume. */
 export function playPaymentSuccessChime(volume: number): void {
-  if (!globalVoiceChimeEnabled || volume <= 0) return;
+  if (volume <= 0) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   const level = Math.max(0, Math.min(1, volume));
@@ -132,7 +132,3 @@ export function playPaymentSuccessChime(volume: number): void {
   playTone(ctx, 988, 988, 0.16, 0.095, 'sine', 0.105, level);
 }
 
-let globalVoiceChimeEnabled = true;
-export function setGlobalVoiceChimeEnabled(enabled: boolean): void {
-  globalVoiceChimeEnabled = enabled;
-}
