@@ -309,10 +309,9 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   color: settings.marqueeTextColor,
                   backgroundColor: settings.marqueeBackgroundColor,
                   fontSize: `${settings.marqueeFontSize}px`,
-                  animationDuration: `${Math.max(5, 120 - settings.marqueeSpeed * 1.8)}s`,
                 }}
               >
-                <span>{settings.marqueeText}</span>
+                <span style={{ animationDuration: `${Math.max(5, 65 - settings.marqueeSpeed)}s` }}>{settings.marqueeText}</span>
               </div>
             )}
 
