@@ -690,10 +690,10 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             type="button"
             data-haptic="action"
             onClick={() => handleStartPayment(selectedMethod)}
-            className="mt-2 sm:mt-3 shrink-0 flex min-h-[54px] sm:min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-4 text-lg sm:text-xl font-black text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 active:scale-[0.98] transition-all"
+            className="calculator-payment-cta mt-2 sm:mt-3 shrink-0 flex min-h-[54px] sm:min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-4 text-lg sm:text-xl font-black text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 active:scale-[0.98] transition-all"
           >
             <span>รับชำระเงิน</span>
-            <span className="font-mono tabular-nums text-xl sm:text-2xl">
+            <span className="calculator-payment-amount font-mono tabular-nums text-xl sm:text-2xl">
               ฿{formatTHB(summary.netTotal)}
             </span>
           </button>
