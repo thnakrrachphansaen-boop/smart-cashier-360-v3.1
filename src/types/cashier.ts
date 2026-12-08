@@ -62,6 +62,8 @@ export interface AppSettings {
   promptPayType: PromptPayType;
   promptPayNumber: string;
   defaultVatEnabled: boolean;
+  showDiscountControl: boolean;
+  showVatControl: boolean;
   theme: ThemeMode;
   hapticEnabled: boolean;
   voiceEnabled: boolean;
