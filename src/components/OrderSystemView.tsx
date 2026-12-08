@@ -88,15 +88,12 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
   }, [childOverlayOpen, onHasOpenOverlayChange]);
 
   const TABS: Array<{
-    id: OrderSubTab | 'label_designer';
+    id: OrderSubTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     { id: 'quick_print', label: 'พิมพ์ด่วน!', icon: Zap },
     { id: 'builder', label: 'สร้างออเดอร์', icon: PlusCircle },
-    ...(onSwitchToLabelDesigner
-      ? [{ id: 'label_designer' as const, label: 'ใบปะหน้าพร้อมพิมพ์', icon: Sticker }]
-      : []),
     { id: 'history', label: 'ประวัติออเดอร์', icon: HistoryIcon },
     { id: 'receipts', label: 'ใบเสร็จออเดอร์', icon: Receipt },
   ];
@@ -243,7 +240,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
       {/* Main order navigation moved to the bottom for easier access.
           GF/GM quick-print selector is now the first control under the header. */}
       <nav aria-label="เมนูออเดอร์" className="order-system-bottom-nav mt-4 sticky bottom-0 z-10 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md p-1.5 shadow-lg">
-        <div className={`grid ${TABS.length === 5 ? 'grid-cols-5' : 'grid-cols-4'} gap-1`}>
+        <div className="grid grid-cols-4 gap-1">
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -254,10 +251,6 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
                 aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setChildOverlayOpen(false);
-                  if (t.id === 'label_designer') {
-                    onSwitchToLabelDesigner?.();
-                    return;
-                  }
                   setSubTab(t.id);
                 }}
                 className={`min-h-[46px] min-w-0 flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[10px] sm:text-xs font-extrabold transition-colors ${
