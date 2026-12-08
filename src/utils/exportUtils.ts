@@ -5,7 +5,7 @@ import { AppSettings, BackupPayload, PaymentMethod, TransactionRecord } from '..
 import { ThermalPrinterProfile } from '../types/printer';
 import { formatTHB } from './calculatorEngine';
 import { formatPromptPayDisplay } from './promptPay';
-import { exportAndSaveFile, exportJsPdfDocument, shareExportedFile } from './thermalRenderer';
+import { exportJsPdfDocument, shareExportedFile } from './thermalRenderer';
 
 export function formatThaiDateTime(iso: string): string {
   try {
