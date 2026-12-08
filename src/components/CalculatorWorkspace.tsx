@@ -27,6 +27,8 @@ interface CalculatorWorkspaceProps {
   discountInput: string;
   setDiscountInput: (v: string) => void;
   vatEnabled: boolean;
+  showDiscountControl: boolean;
+  showVatControl: boolean;
   setVatEnabled: (v: boolean) => void;
   selectedMethod: PaymentMethod;
   onSelectMethodAndPay: (method: PaymentMethod, pendingAmount: number) => void;
@@ -46,6 +48,8 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
   discountInput,
   setDiscountInput,
   vatEnabled,
+  showDiscountControl,
+  showVatControl,
   setVatEnabled,
   selectedMethod,
   onSelectMethodAndPay,
@@ -280,7 +284,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   </button>
                 )}
 
-                <button
+                {showDiscountControl && <button
                   type="button"
                   onClick={() => setShowOptions((v) => !v)}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${
@@ -295,9 +299,9 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                       ? `ลด -฿${formatTHB(summary.discountAmount, false)}`
                       : 'ส่วนลด'}
                   </span>
-                </button>
+                </button>}
 
-                <button
+                {showVatControl && <button
                   type="button"
                   onClick={() => setVatEnabled(!vatEnabled)}
                   aria-pressed={vatEnabled}
@@ -308,7 +312,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   }`}
                 >
                   VAT 7% {vatEnabled ? 'เปิด' : 'ปิด'}
-                </button>
+                </button>}
 
                 {onToggleTheme && (
                   <button
@@ -357,7 +361,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 shrink-0">
                 กำลังคำนวณ
               </span>
-              <span className="text-right font-mono text-xl sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white truncate">
+              <span className="min-w-0 flex-1 text-right font-mono text-base sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white whitespace-normal break-all">
                 {expression || '0'}
               </span>
             </div>
@@ -557,7 +561,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             </button>
           </div>
 
-          <div className="calculator-keypad flex-1 min-h-0 grid grid-cols-[1.22fr_1.22fr_1.22fr_0.78fr] grid-rows-[repeat(5,minmax(54px,1fr))] gap-2 sm:gap-2.5">
+          <div className="calculator-keypad flex-1 min-h-0 grid grid-cols-[1.22fr_1.22fr_1.22fr_0.78fr] grid-rows-[repeat(5,minmax(48px,1fr))] gap-1.5 sm:gap-2">
             {/* Row 1: Compact utility & operator keys (AC, Backspace, ÷, ×) */}
             <button
               type="button"
