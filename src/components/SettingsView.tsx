@@ -315,20 +315,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <span>ข้อความ</span>
           <input value={settings.marqueeText} onChange={(e) => void onSaveSettings({ ...settings, marqueeText: e.target.value })} maxLength={180} className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3 text-sm" placeholder="เช่น ยินดีต้อนรับ ขอบคุณที่ใช้บริการ" />
         </label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <label className="space-y-1 text-xs font-semibold"><span>ขนาดตัวอักษร</span><input type="number" min="10" max="32" value={settings.marqueeFontSize} onChange={(e) => void onSaveSettings({ ...settings, marqueeFontSize: Math.min(32, Math.max(10, Number(e.target.value) || 14)) })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2" /></label>
-          <label className="space-y-1 text-xs font-semibold"><span>ความเร็ว</span><input type="number" min="5" max="60" value={settings.marqueeSpeed} onChange={(e) => void onSaveSettings({ ...settings, marqueeSpeed: Math.min(60, Math.max(5, Number(e.target.value) || 20)) })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2" /></label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="space-y-1 text-xs font-semibold">
+            <span className="flex items-center justify-between"><span>ขนาดตัวอักษร</span><strong>{settings.marqueeFontSize}px</strong></span>
+            <input type="range" min="10" max="32" step="1" value={settings.marqueeFontSize} onChange={(e) => void onSaveSettings({ ...settings, marqueeFontSize: Number(e.target.value) })} className="w-full accent-emerald-500" />
+            <span className="flex justify-between text-[10px] text-slate-500"><span>เล็ก 10px</span><span>ใหญ่ 32px</span></span>
+          </label>
+          <label className="space-y-1 text-xs font-semibold">
+            <span className="flex items-center justify-between"><span>ความเร็วข้อความวิ่ง</span><strong>{settings.marqueeSpeed}/60</strong></span>
+            <input type="range" min="5" max="60" step="1" value={settings.marqueeSpeed} onChange={(e) => void onSaveSettings({ ...settings, marqueeSpeed: Number(e.target.value) })} className="w-full accent-emerald-500" />
+            <span className="flex justify-between text-[10px] text-slate-500"><span>ช้า</span><span>เร็ว</span></span>
+          </label>
           <label className="space-y-1 text-xs font-semibold"><span>สีข้อความ</span><input type="color" value={settings.marqueeTextColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeTextColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
           <label className="space-y-1 text-xs font-semibold"><span>สีพื้นหลัง</span><input type="color" value={settings.marqueeBackgroundColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeBackgroundColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
+        </div>
+        <div className="space-y-2">
+          <div className="text-xs font-semibold">ชุดสีสำเร็จรูป</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onClick={() => void onSaveSettings({ ...settings, marqueeTextColor: '#FFFFFF', marqueeBackgroundColor: '#14532D' })} className="min-h-[38px] rounded-lg border border-emerald-700 bg-[#14532D] text-xs font-bold text-white">เขียว</button>
+            <button type="button" onClick={() => void onSaveSettings({ ...settings, marqueeTextColor: '#FFFFFF', marqueeBackgroundColor: '#1D4ED8' })} className="min-h-[38px] rounded-lg border border-blue-700 bg-[#1D4ED8] text-xs font-bold text-white">น้ำเงิน</button>
+            <button type="button" onClick={() => void onSaveSettings({ ...settings, marqueeTextColor: '#1F2937', marqueeBackgroundColor: '#FACC15' })} className="min-h-[38px] rounded-lg border border-amber-500 bg-[#FACC15] text-xs font-bold text-slate-900">เหลือง</button>
+            <button type="button" onClick={() => void onSaveSettings({ ...settings, marqueeTextColor: '#FFFFFF', marqueeBackgroundColor: '#111827' })} className="min-h-[38px] rounded-lg border border-slate-700 bg-[#111827] text-xs font-bold text-white">เข้ม</button>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <label className="space-y-1 text-xs font-semibold"><span>ทิศทาง</span><select value={settings.marqueeDirection} onChange={(e) => void onSaveSettings({ ...settings, marqueeDirection: e.target.value as AppSettings['marqueeDirection'] })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2"><option value="left">ซ้าย</option><option value="right">ขวา</option><option value="up">ขึ้น</option><option value="down">ลง</option></select></label>
           <label className="flex items-center gap-2 pt-4 text-xs font-semibold"><input type="checkbox" checked={settings.marqueeLoop} onChange={(e) => void onSaveSettings({ ...settings, marqueeLoop: e.target.checked })} />วนซ้ำต่อเนื่อง</label>
         </div>
-        <div className="overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 p-3 text-center" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: settings.marqueeFontSize }}>
-          <span className="font-bold">{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
+        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: settings.marqueeDirection === 'up' || settings.marqueeDirection === 'down' ? '64px' : '48px' }}>
+          <span className="font-bold" style={{ animationDuration: `${Math.max(5, 65 - settings.marqueeSpeed)}s` }}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">การเปลี่ยนแปลงบันทึกลงเครื่องทันที · ตัวอย่างสีและขนาดด้านบน</p>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · ตัวอย่างด้านบนจะแสดงสี ขนาด ทิศทาง และความเร็วตามค่าที่เลือก</p>
       </section>
 
       {/* Display size and layout density controls */}
