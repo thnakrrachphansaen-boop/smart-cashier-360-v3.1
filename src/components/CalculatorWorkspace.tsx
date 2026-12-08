@@ -267,7 +267,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
           <div>
             {/* Compact Top Row: Prominent Label + Items trigger + Discount trigger + VAT toggle + Quick Theme */}
             <div className="flex items-center justify-between gap-1.5 flex-wrap">
-              <span className="text-lg sm:text-2xl lg:text-[1.75rem] leading-tight font-black tracking-tight text-emerald-700 dark:text-emerald-400 shrink-0">
+              <span className="text-xl sm:text-3xl lg:text-[2rem] leading-tight font-black tracking-tight text-emerald-700 dark:text-emerald-400 shrink-0">
                 ยอดที่ต้องชำระ
               </span>
               <div className="flex items-center gap-1.5">
@@ -318,7 +318,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             {/* Dominant Net Total - Enlarged for high-contrast visibility */}
             <div className="my-2 sm:my-3 flex w-full min-w-0 flex-col gap-2 rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-2.5 sm:px-5 sm:py-3">
               <div className="flex w-full min-w-0 items-center justify-between gap-2">
-                <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">฿</span>
+                <span className="text-4xl sm:text-6xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">฿</span>
                 <div className="min-w-0 flex-1 flex items-center justify-end overflow-hidden">
                   <span
                     className="block min-w-0 w-full text-right leading-[1.05] font-black tracking-tight tabular-nums text-slate-950 dark:text-white"
@@ -326,7 +326,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'clip',
-                      fontSize: `clamp(0.85rem, ${Math.min(12, 80 / Math.max(1, formatTHB(summary.netTotal).length))}vw, 4.2rem)`,
+                      fontSize: `clamp(1.15rem, ${Math.min(15, 96 / Math.max(1, formatTHB(summary.netTotal).length))}vw, 5.5rem)`,
                     }}
                   >
                     {formatTHB(summary.netTotal)}
