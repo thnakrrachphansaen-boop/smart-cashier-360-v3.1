@@ -720,8 +720,7 @@ html { font-size: 16px !important; }
   height: clamp(26px, 4vh, 36px);
   margin-top: 0.35rem;
 }
-.calculator-shell .calculator-left-column > section:first-child .my-2,
-.calculator-shell .calculator-left-column > section:first-child {
+.calculator-shell .calculator-left-column > section:first-child .my-2 {
   margin-top: 0.35rem;
   margin-bottom: 0.35rem;
 }
