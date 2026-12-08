@@ -121,29 +121,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSubTab('printer')}
-              className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold ${
-                connectedPrinter
-                  ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-slate-100 dark:bg-[#0B1120] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-              }`}
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span>{connectedPrinter ? connectedPrinter.deviceName : 'ตั้งค่าเครื่องพิมพ์'}</span>
-            </button>
-            {onSwitchToLabelDesigner && (
-              <button
-                type="button"
-                onClick={onSwitchToLabelDesigner}
-                className="min-h-[36px] inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200"
-              >
-                <Sticker className="h-3.5 w-3.5 text-emerald-600" /> ออกแบบป้ายสินค้า
-              </button>
-            )}
-          </div>
+
         </div>
 
         {/* Clean 5-Section Menu Grid */}
@@ -175,6 +153,31 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
               </button>
             );
           })}
+        </div>
+
+        {/* เมนูเครื่องมือรองไว้ใต้เมนูหลัก และตั้งค่าเครื่องพิมพ์ไว้ท้ายสุด */}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {onSwitchToLabelDesigner && (
+            <button
+              type="button"
+              onClick={onSwitchToLabelDesigner}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
+            >
+              <Sticker className="h-3.5 w-3.5 text-emerald-600" /> ออกแบบป้ายสินค้า
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setSubTab('printer')}
+            className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${
+              connectedPrinter
+                ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'bg-slate-100 dark:bg-[#0B1120] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+            }`}
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>{connectedPrinter ? connectedPrinter.deviceName : 'ตั้งค่าเครื่องพิมพ์'}</span>
+          </button>
         </div>
       </div>
 
