@@ -254,7 +254,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
   const hasDiscountOrVat = summary.discountAmount > 0 || vatEnabled;
 
   return (
-    <div className="calculator-workspace-layout w-full min-h-full flex flex-col lg:grid lg:grid-cols-12 landscape:grid landscape:grid-cols-12 gap-2 sm:gap-4 lg:gap-6">
+    <div className="calculator-workspace-layout w-full min-h-0 flex flex-col lg:grid lg:grid-cols-12 landscape:grid landscape:grid-cols-12 gap-2 sm:gap-4 lg:gap-6">
       {/* LEFT/TOP COLUMN: Enlarged Payment Display, Quick Options, Larger Payment Triggers */}
       <div className="calculator-left-column shrink-0 lg:col-span-6 landscape:col-span-6 flex flex-col gap-2 sm:gap-3 lg:h-full lg:min-h-0 landscape:h-full landscape:min-h-0">
         {/* Primary Total Display Card */}
@@ -333,19 +333,22 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">
                 ฿
               </span>
-              <div
-                className="min-w-0 flex-1 text-right leading-[1.05] font-black tracking-tight tabular-nums text-slate-950 dark:text-white"
-                style={{
-                  whiteSpace: 'nowrap',
-                  overflow: 'visible',
-                  textOverflow: 'clip',
-                  minWidth: 0,
-                  flexShrink: 0,
-                  textAlign: 'right',
-                  fontSize: `clamp(1rem, ${formatTHB(summary.netTotal).length > 9 ? '3.1vw' : formatTHB(summary.netTotal).length > 6 ? '4.2vw' : '5.5vw'}, 4.2rem)`,
-                }}
-              >
-                {formatTHB(summary.netTotal)}
+              <div className="min-w-0 flex-1 flex items-center justify-end overflow-visible">
+                <span
+                  className="inline-block text-right leading-[1.05] font-black tracking-tight tabular-nums text-slate-950 dark:text-white"
+                  style={{
+                    whiteSpace: 'nowrap',
+                    overflow: 'visible',
+                    textOverflow: 'clip',
+                    width: 'max-content',
+                    maxWidth: '100%',
+                    flexShrink: 0,
+                    textAlign: 'right',
+                    fontSize: `clamp(0.85rem, ${Math.min(12, 80 / Math.max(1, formatTHB(summary.netTotal).length))}vw, 4.2rem)`,
+                  }}
+                >
+                  {formatTHB(summary.netTotal)}
+                </span>
               </div>
             </div>
 
