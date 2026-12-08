@@ -4,15 +4,12 @@ import { TransactionRecord } from '../types/cashier';
 import { ThermalPrinterProfile } from '../types/printer';
 import { formatTHB } from '../utils/calculatorEngine';
 import {
-  downloadCanvasAsPNG,
-  downloadReceiptPDF,
   formatPaymentMethodThai,
   formatThaiDateTime,
   renderReceiptCanvas,
-  shareOrDownloadCanvasPNG,
 } from '../utils/exportUtils';
 import { DEFAULT_PRINTER_PROFILES } from '../utils/printerStorage';
-import { composeCanvasForThermalProfile } from '../utils/thermalRenderer';
+import { composeCanvasForThermalProfile, exportAndSaveFile, shareExportedFile } from '../utils/thermalRenderer';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
 interface ReceiptModalProps {
@@ -131,20 +128,33 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
   const handleDownloadPNG = async () => {
     try {
       const composed = renderComposedForExport();
-      await downloadCanvasAsPNG(
-        composed.canvas,
-        `receipt-${transaction.receiptNo}-${composed.dims.pageWidthMm}mm.png`
-      );
-      notify('บันทึกรูปภาพใบเสร็จความคมชัดสูงแล้ว');
+      const blob = await new Promise<Blob | null>((resolve) => composed.canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
+      const filename = `receipt-${transaction.receiptNo}-${composed.dims.pageWidthMm}mm.png`;
+      await exportAndSaveFile(blob, filename, 'image/png');
+      notify(`บันทึก ${filename} แล้ว`);
     } catch {
       notify('ไม่สามารถบันทึกรูปภาพได้');
     }
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     try {
-      downloadReceiptPDF(transaction, receiptProfileOverride);
-      notify('บันทึกไฟล์ PDF ใบเสร็จแล้ว');
+      const mergedProfile: ThermalPrinterProfile = {
+        ...DEFAULT_PRINTER_PROFILES[0],
+        ...receiptProfileOverride,
+        maxSupportedWidthMm: Math.max(110, selectedPaper.widthMm),
+      };
+      const composed = composeCanvasForThermalProfile(renderReceiptCanvas(transaction, mergedProfile), mergedProfile, 16);
+      const { jsPDF } = await import('jspdf');
+      const pdfWidth = composed.dims.pageWidthMm;
+      const pdfHeight = composed.dims.pageHeightMm;
+      const doc = new jsPDF({ orientation: pdfWidth >= pdfHeight ? 'landscape' : 'portrait', unit: 'mm', format: [pdfWidth, pdfHeight] });
+      doc.addImage(composed.canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+      const blob = doc.output('blob');
+      const filename = `receipt-${transaction.receiptNo}-${pdfWidth}mm.pdf`;
+      await exportAndSaveFile(blob, filename, 'application/pdf');
+      notify(`บันทึก ${filename} แล้ว`);
     } catch {
       notify('ไม่สามารถสร้างไฟล์ PDF ได้');
     }
@@ -153,12 +163,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
   const handleShare = async () => {
     try {
       const composed = renderComposedForExport();
-      const outcome = await shareOrDownloadCanvasPNG(
-        composed.canvas,
-        `receipt-${transaction.receiptNo}.png`,
-        `ใบเสร็จ ${transaction.receiptNo}`
-      );
-      notify(outcome === 'shared' ? 'เปิดหน้าต่างแชร์เรียบร้อย' : 'บันทึกรูปภาพใบเสร็จแล้ว');
+      const blob = await new Promise<Blob | null>((resolve) => composed.canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
+      await shareExportedFile(blob, `receipt-${transaction.receiptNo}.png`, `ใบเสร็จ ${transaction.receiptNo}`);
+      notify('เปิดหน้าต่างแชร์ไฟล์เรียบร้อย');
     } catch {
       notify('ไม่สามารถแชร์ใบเสร็จได้');
     }
@@ -386,8 +394,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
               )}
             </div>
           </div>
-
-            </div>
           </details>
 
           {feedback && (
@@ -416,7 +422,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
             </button>
             <button
               type="button"
-              onClick={handleDownloadPDF}
+              onClick={() => void handleDownloadPDF()}
               className="flex min-h-[46px] flex-col items-center justify-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-2 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
             >
               <FileText className="h-4 w-4" />
