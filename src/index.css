@@ -1069,3 +1069,99 @@ html { font-size: 16px !important; }
 .history-shell [role="dialog"] { box-sizing: border-box; padding-top: max(0.5rem, env(safe-area-inset-top, 0px)); padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
 .history-shell [role="dialog"] > div { min-height: 0; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 8px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 @media (orientation: landscape) { .history-shell > .content-scroll-under-bar { padding-top: 0.5rem; padding-bottom: 0.75rem !important; } .history-shell [role="dialog"] { padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)); } }
+
+
+/* Cashier first screen: compact total panel and restore payment buttons
+   immediately below the amount, before the calculator keypad. */
+@media (orientation: portrait) and (max-width: 767px) {
+  .calculator-shell .calculator-workspace-layout {
+    grid-template-areas: "display" "payment" "keypad" !important;
+    gap: 0.45rem;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child {
+    padding: 0.5rem !important;
+    border-radius: 1rem;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child > div:first-child > div:first-child > span {
+    font-size: 1rem !important;
+    line-height: 1.15;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child .sc360-marquee {
+    height: 24px !important;
+    min-height: 24px;
+    margin-top: 0.25rem !important;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem !important;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child .my-2 {
+    margin-block: 0.3rem !important;
+    gap: 0.35rem;
+    padding: 0.45rem 0.6rem !important;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child .my-2 > div:first-child > span {
+    font-size: 1.65rem !important;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child .my-2 > div:first-child > div > span {
+    font-size: clamp(1.5rem, 8vw, 2.8rem) !important;
+    line-height: 1 !important;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child .my-2 > div:last-child {
+    padding-top: 0.35rem;
+  }
+
+  .calculator-shell .calculator-left-column > section:first-child .rounded-xl.bg-slate-100 {
+    padding-block: 0.35rem;
+  }
+
+  .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] {
+    grid-area: payment !important;
+    display: block !important;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0;
+  }
+
+  .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] > div {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    width: 100%;
+  }
+
+  .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] button {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px !important;
+    max-height: 52px;
+    padding: 0.25rem 0.15rem !important;
+    gap: 0.15rem;
+    border-radius: 0.85rem;
+    overflow: hidden;
+  }
+
+  .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] button span {
+    font-size: clamp(0.62rem, 2.6vw, 0.78rem) !important;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .calculator-shell .calculator-right-column > section {
+    grid-area: keypad !important;
+  }
+}
