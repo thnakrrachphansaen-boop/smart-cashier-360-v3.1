@@ -11,6 +11,7 @@ import {
   RotateCcw,
   RotateCw,
   ShoppingBag,
+  Sticker,
   Trash2,
   UtensilsCrossed,
   Zap,
