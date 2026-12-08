@@ -342,14 +342,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <label className="space-y-1 text-xs font-semibold"><span>ทิศทาง</span><select value={settings.marqueeDirection} onChange={(e) => void onSaveSettings({ ...settings, marqueeDirection: e.target.value as AppSettings['marqueeDirection'] })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2"><option value="left">ซ้าย</option><option value="right">ขวา</option><option value="up">ขึ้น</option><option value="down">ลง</option></select></label>
           <label className="flex items-center gap-2 pt-4 text-xs font-semibold"><input type="checkbox" checked={settings.marqueeLoop} onChange={(e) => void onSaveSettings({ ...settings, marqueeLoop: e.target.checked })} />วนซ้ำต่อเนื่อง</label>
         </div>
-        <label className="flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 px-3 text-xs font-semibold">
-          <input type="checkbox" checked={settings.marqueeBlink} onChange={(e) => void onSaveSettings({ ...settings, marqueeBlink: e.target.checked })} className="h-4 w-4 accent-emerald-500" />
-          เปิดเอฟเฟกต์ข้อความกระพริบขณะวิ่ง
+        <label className="block space-y-1 text-xs font-semibold">
+          <span>เอฟเฟกต์กระพริบ</span>
+          <select
+            value={settings.marqueeBlinkMode ?? (settings.marqueeBlink ? 'text' : 'none')}
+            onChange={(e) => void onSaveSettings({ ...settings, marqueeBlinkMode: e.target.value as AppSettings['marqueeBlinkMode'], marqueeBlink: false })}
+            className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3"
+          >
+            <option value="none">ไม่กระพริบ</option>
+            <option value="border">กรอบกระพริบ</option>
+            <option value="text">ข้อความกระพริบ</option>
+          </select>
         </label>
-        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlink ? 'sc360-marquee-blink' : ''} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: settings.marqueeDirection === 'up' || settings.marqueeDirection === 'down' ? '64px' : '48px' }}>
-          <span className="font-bold" style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
+        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : ''} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: settings.marqueeDirection === 'up' || settings.marqueeDirection === 'down' ? '64px' : '48px' }}>
+          <span className="font-bold" style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}>
+            <span className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
+          </span>
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · ความเร็วสูงสุด 120 · ตัวอย่างแสดงสี ขนาด ทิศทาง ความเร็ว และเอฟเฟกต์กระพริบ</p>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · เลือกได้ว่าจะให้กรอบหรือข้อความกระพริบ</p>
       </section>
 
       {/* Display size and layout density controls */}
