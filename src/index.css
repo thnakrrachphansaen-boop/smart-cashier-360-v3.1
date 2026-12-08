@@ -1437,7 +1437,7 @@ html { font-size: 16px !important; }
     height: clamp(34px, 6vh, 54px) !important;
     min-height: clamp(34px, 6vh, 54px) !important;
   }
-  .calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\\/8 {
+  .calculator-shell .calculator-left-column > section:first-child .rounded-2xl[class~="bg-emerald-500/8"] {
     min-height: 76px; padding: 0.45rem;
   }
 }
@@ -1555,7 +1555,7 @@ html { font-size: 16px !important; }
 .calculator-shell .calculator-payment-amount {
   font-size: clamp(1.05rem, 3vh, 1.5rem) !important;
 }
-.calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\\/8 {
+.calculator-shell .calculator-left-column > section:first-child .rounded-2xl[class~="bg-emerald-500/8"] {
   min-height: clamp(76px, 11vh, 112px) !important;
   padding: clamp(0.45rem, 1vh, 0.8rem) !important;
 }
@@ -1597,7 +1597,7 @@ html { font-size: 16px !important; }
     height: 30px !important;
     min-height: 30px !important;
   }
-  .calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\\/8 {
+  .calculator-shell .calculator-left-column > section:first-child .rounded-2xl[class~="bg-emerald-500/8"] {
     min-height: 62px !important;
     padding: 0.3rem !important;
   }
