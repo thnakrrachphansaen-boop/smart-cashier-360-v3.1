@@ -615,6 +615,19 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
               </div>
             )}
 
+            {/* ปุ่มพิมพ์หลักอยู่ติดช่องเลขออเดอร์ เพื่อให้กดพิมพ์ได้ทันที */}
+            <button
+              type="button"
+              disabled={isPrinting}
+              onClick={() => void handleQuickPrintNow(true)}
+              className={`w-full min-h-[54px] rounded-2xl ${
+                orderType === 'GF' ? 'bg-[#065F46] hover:bg-emerald-700' : 'bg-[#1D4ED8] hover:bg-blue-700'
+              } disabled:opacity-60 text-white text-base font-black inline-flex items-center justify-center gap-2 shadow-md`}
+            >
+              <Printer className="h-5 w-5" />
+              <span>{isPrinting ? 'กำลังส่งพิมพ์...' : `พิมพ์ใบปะหน้าด่วน #${orderType}`}</span>
+            </button>
+
             {/* Quick Recent Order Chips */}
             {recentSameTypeOrders.length > 0 && (
               <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -800,20 +813,6 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
 
             {/* 1-Tap Quick Print Action Buttons */}
             <div className="space-y-2">
-              <button
-                type="button"
-                disabled={isPrinting}
-                onClick={() => void handleQuickPrintNow(true)}
-                className="w-full min-h-[50px] rounded-2xl bg-[#065F46] hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-black inline-flex items-center justify-center gap-2 shadow-md"
-              >
-                <Printer className="h-5 w-5" />
-                <span>
-                  {connectedPrinter
-                    ? `พิมพ์ด่วน & เลขถัดไป (${connectedPrinter.deviceName})`
-                    : 'พิมพ์ด่วน! (เปิดพรีวิว / Bluetooth / Android)'}
-                </span>
-              </button>
-
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
