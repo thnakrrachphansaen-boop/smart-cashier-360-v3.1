@@ -215,7 +215,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setPaperOptionId(opt.id)}
+                  onClick={() => {
+                    setPaperOptionId(opt.id);
+                    setOrientation(opt.widthMm >= opt.heightMm ? 'landscape' : 'portrait');
+                  }}
                   className={`min-h-[32px] rounded-lg border px-1.5 text-[11px] font-bold transition-colors ${
                     paperOptionId === opt.id
                       ? 'bg-emerald-600 text-white border-emerald-600'
@@ -227,7 +230,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
               ))}
               <button
                 type="button"
-                onClick={() => setPaperOptionId('custom')}
+                onClick={() => {
+                  setPaperOptionId('custom');
+                  setOrientation(customWidthMm >= customHeightMm ? 'landscape' : 'portrait');
+                }}
                 className={`min-h-[32px] rounded-lg border px-2 text-[11px] font-bold transition-colors ${paperOptionId === 'custom' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-[#141C2F] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'}`}
               >กำหนดเอง</button>
             </div>
