@@ -503,17 +503,27 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         </div>
 
         <div className="flex flex-col items-center justify-center text-center max-w-md w-full my-auto py-3">
-          <p className="text-sm sm:text-base font-extrabold tracking-wide text-[#113F67]">
-            Thai QR Payment · พร้อมเพย์
-          </p>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 mb-1">{settings.shopName}</p>
-          {settings.promptPayAccountName && <p className="text-sm font-bold text-slate-700 mb-3">ชื่อบัญชีรับเงิน: {settings.promptPayAccountName}</p>}
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm mb-3">
+            <p className="text-xs sm:text-sm font-extrabold tracking-wide text-[#113F67] mb-2">
+              Thai QR Payment · พร้อมเพย์
+            </p>
+            <div className="grid grid-cols-1 gap-2 text-left">
+              <div className="min-w-0 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2">
+                <div className="text-[11px] font-bold text-emerald-800">ชื่อร้านค้า</div>
+                <div className="break-words text-base sm:text-lg font-black leading-snug text-slate-900">{settings.shopName || 'ร้านค้า'}</div>
+              </div>
+              <div className="min-w-0 rounded-xl bg-blue-50 border border-blue-200 px-3 py-2">
+                <div className="text-[11px] font-bold text-blue-800">ชื่อผู้รับเงิน</div>
+                <div className="break-words text-base sm:text-lg font-black leading-snug text-blue-900">{settings.promptPayAccountName || 'ไม่ได้ระบุชื่อผู้รับเงิน'}</div>
+              </div>
+            </div>
+          </div>
 
-          <div className="rounded-3xl border-2 border-slate-200 bg-white p-3.5 sm:p-5 shadow-xl">
+          <div className="rounded-3xl border-2 border-slate-200 bg-white p-3 sm:p-4 shadow-xl">
             <img
               src={qrDataUrl}
               alt="PromptPay QR Code แบบเต็มหน้าจอ"
-              className="w-56 h-56 sm:w-72 sm:h-72 max-w-[70vw] max-h-[38vh] object-contain mx-auto"
+              className="w-52 h-52 sm:w-64 sm:h-64 max-w-[68vw] max-h-[34vh] object-contain mx-auto"
             />
           </div>
 
