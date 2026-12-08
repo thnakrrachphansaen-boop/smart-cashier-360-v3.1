@@ -76,6 +76,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
   const [previewSize, setPreviewSize] = useState({ width: 0, height: 0 });
   const [feedback, setFeedback] = useState('');
   const previousBackSignal = useRef(backSignal);
+  const savedOrderRef = useRef<GrabOrderRecord | null>(null);
 
   const suffix = cleanOrderNumber(orderText, orderType);
   const orderNumber = suffix ? `${orderType}-${suffix}` : '';
@@ -175,6 +176,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
         printStatus: 'pending',
       };
       const saved = await saveGrabOrder(record);
+      savedOrderRef.current = record;
       onOrdersChange(saved);
       setPreviewOpen(true);
       setFeedback('');
@@ -189,7 +191,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
 
   const handlePrintedSuccess = async () => {
     const timestamp = new Date().toISOString();
-    const existing = orders.find(
+    const existing = savedOrderRef.current || orders.find(
       (order) =>
         order.orderType === orderType &&
         order.orderNumber.toLowerCase() === orderNumber.toLowerCase()
@@ -207,6 +209,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
       printStatus: 'printed',
     };
     const saved = await saveGrabOrder(record);
+    savedOrderRef.current = record;
     onOrdersChange(saved);
     setOrderText(nextOrderSuffix(saved, orderType));
     setFeedback(`พิมพ์ ${getDisplayOrderCode(record)} สำเร็จ`);
