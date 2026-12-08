@@ -282,30 +282,6 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   </button>
                 )}
 
-                {settings.showDiscountControl && (
-                  <button
-                    type="button"
-                    onClick={() => setShowOptions((v) => !v)}
-                    aria-label="ตั้งค่าส่วนลด"
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${
-                      summary.discountAmount > 0 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    <Percent className="h-3.5 w-3.5" />
-                    <span>{summary.discountAmount > 0 ? `ลด -฿${formatTHB(summary.discountAmount, false)}` : 'ส่วนลด'}</span>
-                  </button>
-                )}
-                {settings.showVatControl && (
-                  <button
-                    type="button"
-                    onClick={() => setVatEnabled(!vatEnabled)}
-                    aria-pressed={vatEnabled}
-                    className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${vatEnabled ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
-                  >
-                    VAT 7% {vatEnabled ? 'เปิด' : 'ปิด'}
-                  </button>
-                )}
-
                 {onToggleTheme && (
                   <button
                     type="button"
@@ -341,27 +317,53 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             )}
 
             {/* Dominant Net Total - Enlarged for high-contrast visibility */}
-            <div className="my-2 sm:my-3 flex w-full min-w-0 min-h-[96px] sm:min-h-[128px] items-center justify-between gap-2 rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-3 sm:px-5 sm:py-4">
-              <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">
-                ฿
-              </span>
-              <div className="min-w-0 flex-1 flex items-center justify-end overflow-visible">
-                <span
-                  className="inline-block text-right leading-[1.05] font-black tracking-tight tabular-nums text-slate-950 dark:text-white"
-                  style={{
-                    whiteSpace: 'nowrap',
-                    overflow: 'visible',
-                    textOverflow: 'clip',
-                    width: 'max-content',
-                    maxWidth: '100%',
-                    flexShrink: 0,
-                    textAlign: 'right',
-                    fontSize: `clamp(0.85rem, ${Math.min(12, 80 / Math.max(1, formatTHB(summary.netTotal).length))}vw, 4.2rem)`,
-                  }}
-                >
-                  {formatTHB(summary.netTotal)}
-                </span>
+            <div className="my-2 sm:my-3 flex w-full min-w-0 flex-col gap-2 rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-2.5 sm:px-5 sm:py-3">
+              <div className="flex w-full min-w-0 items-center justify-between gap-2">
+                <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">฿</span>
+                <div className="min-w-0 flex-1 flex items-center justify-end overflow-hidden">
+                  <span
+                    className="block min-w-0 w-full text-right leading-[1.05] font-black tracking-tight tabular-nums text-slate-950 dark:text-white"
+                    style={{
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'clip',
+                      fontSize: `clamp(0.85rem, ${Math.min(12, 80 / Math.max(1, formatTHB(summary.netTotal).length))}vw, 4.2rem)`,
+                    }}
+                  >
+                    {formatTHB(summary.netTotal)}
+                  </span>
+                </div>
               </div>
+              {(settings.showDiscountControl || settings.showVatControl) && (
+                <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-emerald-500/20 pt-2">
+                  {settings.showDiscountControl && (
+                    <button
+                      type="button"
+                      onClick={() => setShowOptions((v) => !v)}
+                      aria-label="ตั้งค่าส่วนลด"
+                      aria-pressed={showOptions}
+                      className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                        summary.discountAmount > 0 || showOptions
+                          ? 'bg-amber-500 text-white'
+                          : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                      }`}
+                    >
+                      <Percent className="h-3.5 w-3.5" />
+                      <span>{summary.discountAmount > 0 ? `ส่วนลด -฿${formatTHB(summary.discountAmount, false)}` : 'ส่วนลด'}</span>
+                    </button>
+                  )}
+                  {settings.showVatControl && (
+                    <button
+                      type="button"
+                      onClick={() => setVatEnabled(!vatEnabled)}
+                      aria-pressed={vatEnabled}
+                      className={`min-h-[30px] rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${vatEnabled ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}
+                    >
+                      VAT 7% {vatEnabled ? 'เปิด' : 'ปิด'}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Active expression / live input strip */}
@@ -400,7 +402,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
 
           {/* Desktop inline Discount / Items panels (hidden on small screens where modals are used) */}
           {showOptions && (
-            <div className="hidden lg:block mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-[#0B1120] p-1 shrink-0">
                   <button

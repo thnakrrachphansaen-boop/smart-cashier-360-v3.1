@@ -343,34 +343,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </p>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
-            <Type className="h-4 w-4 text-blue-500" />
-            <span>ส่วนที่ 1: ขนาดตัวอักษรและปุ่ม (UI Scale)</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {([
-              { value: 0.9, label: 'เล็ก', percent: '90%' },
-              { value: 1, label: 'ปกติ', percent: '100%' },
-              { value: 1.1, label: 'ใหญ่', percent: '110%' },
-              { value: 1.2, label: 'ใหญ่มาก', percent: '120%' },
-            ] as const).map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={(settings.uiScale ?? 1) === option.value}
-                onClick={() => void handleUiScaleChange(option.value)}
-                className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-xs font-bold transition-colors ${
-                  (settings.uiScale ?? 1) === option.value
-                    ? 'border-emerald-500 bg-emerald-600 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-300'
-                }`}
-              >
-                <span>{option.label}</span>
-                <span className="text-[11px] opacity-80">{option.percent}</span>
-              </button>
-            ))}
-          </div>
+        <div className="rounded-xl bg-slate-50 dark:bg-[#0B1120] px-3 py-2 text-xs text-slate-600 dark:text-slate-300">
+          <Type className="mr-1 inline h-4 w-4 text-blue-500" />
+          ขนาดตัวอักษรและปุ่มถูกล็อกไว้ที่ 100% เพื่อป้องกันการขยายหน้าจอโดยไม่ตั้งใจ
         </div>
 
         <div className="border-t border-slate-100 pt-4 dark:border-slate-800 space-y-2">
@@ -404,7 +379,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            ค่าปัจจุบัน: UI {(settings.uiScale ?? 1) * 100}% · Layout {
+            ค่าปัจจุบัน: UI 100% · Layout {
               (settings.layoutDensity ?? 'normal') === 'compact'
                 ? 'กระชับ'
                 : (settings.layoutDensity ?? 'normal') === 'spacious'
