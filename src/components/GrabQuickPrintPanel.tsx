@@ -26,10 +26,7 @@ import {
   GrabThermalPaperPreset,
 } from '../types/grabOrder';
 import { ThermalPrinterProfile } from '../types/printer';
-import {
-  getActivePrinterState,
-  printCanvasWithProfile,
-} from '../utils/bluetoothPrinter';
+import { getActivePrinterState } from '../utils/bluetoothPrinter';
 import { getDisplayOrderCode, renderGrabOrderCanvas } from '../utils/grabOrderExport';
 import { parseGrabOrderText } from '../utils/grabOrderOcr';
 import {
@@ -349,49 +346,21 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
     };
   };
 
-  const handleQuickPrintNow = async (advanceNextAfter: boolean) => {
+  // Always open the paper preview first. Printing is only started from PrintPreviewModal.
+  const handleQuickPrintNow = async () => {
     const rec = buildOrderToSave('pending');
     if (!rec) return;
 
-    const mergedProfile: ThermalPrinterProfile = {
-      ...activeProfile,
-      ...effectiveProfileOverride,
-    };
-    const bt = getActivePrinterState();
-
-    if (!bt) {
-      // Save record and open PrintPreviewModal (which allows Bluetooth connect, Android print, PDF, PNG)
-      const next = await saveGrabOrder(rec);
-      onOrdersChange(next);
-      if (advanceNextAfter) {
-        setSuffix(nextSuffixForType(next, orderType));
-        setNote('');
-      }
-      setPreviewOpen(true);
-      notify('info', 'ยังไม่ได้เชื่อมต่อเครื่องพิมพ์ Bluetooth — เปิดหน้าต่างพรีวิวเพื่อพิมพ์หรือส่งออก');
-      return;
-    }
-
     setIsPrinting(true);
     try {
-      const raw = renderGrabOrderCanvas(rec, mergedProfile, bagTagFormatConfig, customPapers);
-      const composed = composeCanvasForThermalProfile(raw, mergedProfile, 12);
-      await printCanvasWithProfile(composed.canvas, mergedProfile, copies);
-      const savedList = await saveGrabOrder({ ...rec, printStatus: 'printed' });
-      onOrdersChange(savedList);
+      const next = await saveGrabOrder(rec);
+      onOrdersChange(next);
+      setPreviewOpen(true);
       triggerHaptic('success');
-      if (advanceNextAfter) {
-        const nextSuf = nextSuffixForType(savedList, orderType);
-        setSuffix(nextSuf);
-        setNote('');
-        setArrivalTime(nowThaiTime());
-        notify('ok', `พิมพ์ ${getDisplayOrderCode(rec)} (${copies} ใบ) สำเร็จ — พร้อมเลขถัดไป ${nextSuf}`);
-      } else {
-        notify('ok', `ส่งพิมพ์ ${getDisplayOrderCode(rec)} (${copies} ชุด) สำเร็จแล้ว`);
-      }
+      notify('info', `แสดงตัวอย่าง ${getDisplayOrderCode(rec)} แล้ว — ตรวจสอบก่อนกดสั่งพิมพ์`);
     } catch (err) {
       triggerHaptic('error');
-      notify('err', err instanceof Error ? err.message : 'ส่งพิมพ์ไม่สำเร็จ');
+      notify('err', err instanceof Error ? err.message : 'เตรียมตัวอย่างออเดอร์ไม่สำเร็จ');
     } finally {
       setIsPrinting(false);
     }
@@ -635,7 +604,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
             <button
               type="button"
               disabled={isPrinting}
-              onClick={() => void handleQuickPrintNow(true)}
+              onClick={() => void handleQuickPrintNow()}
               className={`w-full min-h-[54px] rounded-2xl ${
                 orderType === 'GF' ? 'bg-[#065F46] hover:bg-emerald-700' : 'bg-[#1D4ED8] hover:bg-blue-700'
               } disabled:opacity-60 text-white text-base font-black inline-flex items-center justify-center gap-2 shadow-md`}
@@ -833,7 +802,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
                 <button
                   type="button"
                   disabled={isPrinting}
-                  onClick={() => void handleQuickPrintNow(false)}
+                  onClick={() => void handleQuickPrintNow()}
                   className="min-h-[42px] rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1"
                 >
                   <Bluetooth className="h-3.5 w-3.5" /> พิมพ์ซ้ำเดิม
@@ -894,6 +863,11 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
           if (rec) {
             const next = await saveGrabOrder(rec);
             onOrdersChange(next);
+            const nextSuffix = nextSuffixForType(next, rec.orderType);
+            setSuffix(nextSuffix);
+            setNote('');
+            setArrivalTime(nowThaiTime());
+            notify('ok', `พิมพ์ ${getDisplayOrderCode(rec)} สำเร็จ — พร้อมเลขถัดไป ${nextSuffix}`);
           }
         }}
       />
