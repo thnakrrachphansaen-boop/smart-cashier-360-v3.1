@@ -46,15 +46,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     });
   }, [transactions, methodFilter, dateFilter, searchQuery]);
 
-  const handleExport = async (format: 'xlsx' | 'csv' | 'pdf' | 'png' | 'jpg') => {
-    if (filtered.length === 0) return;
+  const handleExport = async (
+    format: 'xlsx' | 'csv' | 'pdf' | 'png' | 'jpg',
+    records: TransactionRecord[] = filtered,
+    labelOverride?: string
+  ) => {
+    if (records.length === 0) return;
     try {
-      const label = dateFilter ? `วันที่ ${dateFilter}` : methodFilter === 'all' ? 'รายการที่กรองไว้' : `ช่องทาง ${formatPaymentMethodThai(methodFilter)}`;
-      if (format === 'xlsx') exportTransactionsToXLSX(filtered);
-      if (format === 'csv') exportTransactionsToCSV(filtered);
-      if (format === 'pdf') await exportTransactionsToPDF(filtered, label);
-      if (format === 'png') await exportTransactionsToPNG(filtered, label);
-      if (format === 'jpg') await exportTransactionsToJPG(filtered, label);
+      const label = labelOverride || (dateFilter ? `วันที่ ${dateFilter}` : methodFilter === 'all' ? 'รายการที่กรองไว้' : `ช่องทาง ${formatPaymentMethodThai(methodFilter)}`);
+      if (format === 'xlsx') exportTransactionsToXLSX(records);
+      if (format === 'csv') exportTransactionsToCSV(records);
+      if (format === 'pdf') await exportTransactionsToPDF(records, label);
+      if (format === 'png') await exportTransactionsToPNG(records, label);
+      if (format === 'jpg') await exportTransactionsToJPG(records, label);
     } catch (error) {
       window.alert(error instanceof Error ? error.message : 'ส่งออกไฟล์ไม่สำเร็จ กรุณาลองอีกครั้ง');
     }
@@ -73,7 +77,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         <div>
           <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">ประวัติการคิดเงิน</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            ทั้งหมด {transactions.length} รายการ · แสดง {filtered.length} รายการ (ส่งออกข้อมูลได้ในหน้าตั้งค่า)
+            ทั้งหมด {transactions.length} รายการ · แสดง {filtered.length} รายการ (กดดูรายละเอียดและส่งออกไฟล์ได้)
           </p>
         </div>
       </div>
@@ -219,9 +223,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="รายละเอียดรายการ"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm px-0 pt-safe pb-safe sm:p-4"
         >
-          <div className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
+          <div className="w-full sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-2xl space-y-4" style={{ maxHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 8px)" }}>
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -243,6 +247,31 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            <section aria-label="ส่งออกรายการนี้" className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100">ดาวน์โหลดรายการนี้</span>
+                <span className="text-[10px] text-slate-500">เฉพาะใบเสร็จ #{selectedTx.receiptNo}</span>
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                {([
+                  { id: 'xlsx', label: 'Excel', icon: FileSpreadsheet },
+                  { id: 'csv', label: 'CSV', icon: Download },
+                  { id: 'pdf', label: 'PDF', icon: FileText },
+                  { id: 'png', label: 'PNG', icon: FileImage },
+                  { id: 'jpg', label: 'JPG', icon: FileImage },
+                ] as const).map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button key={item.id} type="button"
+                      onClick={() => void handleExport(item.id, [selectedTx], `ใบเสร็จ ${selectedTx.receiptNo}`)}
+                      className="flex min-h-[42px] items-center justify-center gap-1 rounded-xl bg-white dark:bg-slate-800 px-2 text-xs font-bold text-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-700">
+                      <Icon className="h-3.5 w-3.5" />{item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
             {editMode && (
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-3">
