@@ -52,6 +52,7 @@ interface GrabQuickPrintPanelProps {
   batchQueue: GrabBatchQueueItem[];
   onBatchQueueChange: React.Dispatch<React.SetStateAction<GrabBatchQueueItem[]>>;
   onOpenFullBuilderWithOrder?: (order: GrabOrderRecord) => void;
+  onSwitchToLabelDesigner?: () => void;
   backSignal?: number;
   onOverlayChange?: (open: boolean) => void;
 }
@@ -98,6 +99,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
   batchQueue,
   onBatchQueueChange,
   onOpenFullBuilderWithOrder,
+  onSwitchToLabelDesigner,
   backSignal = 0,
   onOverlayChange,
 }) => {
@@ -495,6 +497,19 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
               </div>
             </button>
           </div>
+
+      {onSwitchToLabelDesigner && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={onSwitchToLabelDesigner}
+            className="min-h-[46px] w-full sm:w-auto sm:min-w-[260px] inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 px-5 py-2.5 text-sm font-extrabold text-emerald-800 dark:text-emerald-300 shadow-sm"
+          >
+            <Sticker className="h-4 w-4" />
+            ใบปะหน้าพร้อมพิมพ์
+          </button>
+        </div>
+      )}
 
       <div className="grab-quickprint-layout grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* LEFT: Ultra-Fast Order Entry & Keypad */}
