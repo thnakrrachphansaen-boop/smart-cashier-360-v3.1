@@ -404,7 +404,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </section>
 
-      {/* Shop & PromptPay Form (BUG 11 & BUG 12) */
+      {/* Shop & PromptPay Form (BUG 11 & BUG 12) */}
       <form
         onSubmit={(e) => void handleSaveShopConfig(e)}
         className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4"
