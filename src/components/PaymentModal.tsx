@@ -32,6 +32,8 @@ import {
   isVoiceAnnouncementSupported,
   stopVoiceAnnouncement,
   warmUpThaiVoices,
+  speakThaiText,
+  saveVoiceEnabled,
 } from '../utils/voiceAnnouncement';
 
 interface PaymentModalProps {
@@ -324,6 +326,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleToggleVoice = async () => {
     const next = !settings.voiceEnabled;
     voiceEnabledRef.current = next;
+    saveVoiceEnabled(next);
     await onToggleVoiceSetting(next);
     if (!next) {
       stopVoiceAnnouncement();
@@ -331,6 +334,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   };
 
   const handleSelectMethod = (nextMethod: PaymentMethod) => {
+    if (voiceEnabledRef.current) {
+      const spokenLabel =
+        nextMethod === 'cash' ? 'เงินสด' :
+        nextMethod === 'qr' ? 'QR พร้อมเพย์' : 'เงินสดบวก QR';
+      void speakThaiText(spokenLabel, true);
+    }
     if (nextMethod === method) return;
     setMethod(nextMethod);
     setQrViewMode('hidden');
