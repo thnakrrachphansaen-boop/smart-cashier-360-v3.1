@@ -446,6 +446,8 @@ export default function App() {
                 discountInput={discountInput}
                 setDiscountInput={setDiscountInput}
                 vatEnabled={vatEnabled}
+                showDiscountControl={settings.showDiscountControl}
+                showVatControl={settings.showVatControl}
                 setVatEnabled={setVatEnabled}
                 selectedMethod={selectedMethod}
                 onSelectMethodAndPay={handleSelectMethodAndPay}
