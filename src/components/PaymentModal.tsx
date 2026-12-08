@@ -32,6 +32,8 @@ import {
   isVoiceAnnouncementSupported,
   stopVoiceAnnouncement,
   warmUpThaiVoices,
+  speakThaiText,
+  saveVoiceEnabled,
 } from '../utils/voiceAnnouncement';
 
 interface PaymentModalProps {
@@ -244,6 +246,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   if (!isOpen) return null;
 
   const scanDateTime = formatScanDateTime(scanNow);
+  // The announcement is intentionally active only after the customer opens the full-screen QR.
+  // This also supports mixed cash + QR because activeQrAmount is the remaining QR balance.
+  const showFullscreenQrAnnouncement =
+    qrViewMode === 'fullscreen' &&
+    (method === 'qr' || method === 'mixed') &&
+    settings.marqueeEnabled &&
+    Boolean(settings.marqueeText?.trim());
 
   const handleSavePhone = async () => {
     if (!targetValidation.valid) {
@@ -272,6 +281,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         amount: activeQrAmount,
         promptPayNumber: targetValidation.sanitized,
         shopName: settings.shopName,
+        accountName: settings.promptPayAccountName,
         transactionRefNo,
         timestampText: scanDateTime.fullText,
       });
@@ -324,6 +334,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleToggleVoice = async () => {
     const next = !settings.voiceEnabled;
     voiceEnabledRef.current = next;
+    saveVoiceEnabled(next);
     await onToggleVoiceSetting(next);
     if (!next) {
       stopVoiceAnnouncement();
@@ -331,6 +342,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   };
 
   const handleSelectMethod = (nextMethod: PaymentMethod) => {
+    if (voiceEnabledRef.current) {
+      const spokenLabel =
+        nextMethod === 'cash' ? 'เงินสด' :
+        nextMethod === 'qr' ? 'QR พร้อมเพย์' : 'เงินสดบวก QR';
+      void speakThaiText(spokenLabel, true);
+    }
     if (nextMethod === method) return;
     setMethod(nextMethod);
     setQrViewMode('hidden');
@@ -486,16 +503,27 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         </div>
 
         <div className="flex flex-col items-center justify-center text-center max-w-md w-full my-auto py-3">
-          <p className="text-sm sm:text-base font-extrabold tracking-wide text-[#113F67]">
-            Thai QR Payment · พร้อมเพย์
-          </p>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 mb-3">{settings.shopName}</p>
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm mb-3">
+            <p className="text-xs sm:text-sm font-extrabold tracking-wide text-[#113F67] mb-2">
+              Thai QR Payment · พร้อมเพย์
+            </p>
+            <div className="grid grid-cols-1 gap-2 text-left">
+              <div className="min-w-0 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2">
+                <div className="text-[11px] font-bold text-emerald-800">ชื่อร้านค้า</div>
+                <div className="break-words text-base sm:text-lg font-black leading-snug text-slate-900">{settings.shopName || 'ร้านค้า'}</div>
+              </div>
+              <div className="min-w-0 rounded-xl bg-blue-50 border border-blue-200 px-3 py-2">
+                <div className="text-[11px] font-bold text-blue-800">ชื่อผู้รับเงิน</div>
+                <div className="break-words text-base sm:text-lg font-black leading-snug text-blue-900">{settings.promptPayAccountName || 'ไม่ได้ระบุชื่อผู้รับเงิน'}</div>
+              </div>
+            </div>
+          </div>
 
-          <div className="rounded-3xl border-2 border-slate-200 bg-white p-3.5 sm:p-5 shadow-xl">
+          <div className="rounded-3xl border-2 border-slate-200 bg-white p-3 sm:p-4 shadow-xl">
             <img
               src={qrDataUrl}
               alt="PromptPay QR Code แบบเต็มหน้าจอ"
-              className="w-56 h-56 sm:w-72 sm:h-72 max-w-[70vw] max-h-[38vh] object-contain mx-auto"
+              className="w-52 h-52 sm:w-64 sm:h-64 max-w-[68vw] max-h-[34vh] object-contain mx-auto"
             />
           </div>
 
@@ -507,6 +535,38 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             {promptPayType === 'national_id' ? 'บัตรประชาชน' : 'เบอร์มือถือ'}:{' '}
             {formatPromptPayDisplay(targetValidation.sanitized)}
           </p>
+
+          {/* Only mount the marquee after the user explicitly opens full-screen QR. */}
+          {showFullscreenQrAnnouncement && (
+            <div
+              key={`qr-announcement-${transactionRefNo}-${settings.marqueeDirection}`}
+              className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : settings.marqueeBlinkMode === 'box' ? 'sc360-marquee-box-blink' : ''} mt-3 w-full max-w-sm overflow-hidden rounded-xl border border-slate-200`}
+              role="status"
+              aria-label="ข้อความประชาสัมพันธ์"
+              style={{
+                color: settings.marqueeTextColor,
+                backgroundColor: settings.marqueeBackgroundColor,
+                fontSize: `${settings.marqueeFontSize}px`,
+                height: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`,
+                minHeight: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`,
+              }}
+            >
+              <span
+                className="font-bold"
+                style={{
+                  animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s`,
+                  animationPlayState: 'running',
+                }}
+              >
+                <span
+                  className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''}
+                  style={{ fontSize: `${settings.marqueeFontSize}px`, lineHeight: 1.05 }}
+                >
+                  {settings.marqueeText}
+                </span>
+              </span>
+            </div>
+          )}
 
           <div className="mt-3.5 w-full max-w-sm rounded-2xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-[11px] sm:text-xs space-y-1.5">
             <div className="flex items-center justify-between gap-2">
@@ -962,6 +1022,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       ปิด QR
                     </button>
                   </div>
+                  {settings.promptPayAccountName && <p className="mb-2 text-xs font-bold text-slate-700">ชื่อบัญชีรับเงิน: {settings.promptPayAccountName}</p>}
                   <img
                     src={qrDataUrl}
                     alt="PromptPay QR Code"

@@ -189,44 +189,108 @@ export function composeCanvasForThermalProfile(
   return { canvas: out, dims, clippedWarning };
 }
 
-async function deliverPrintFile(blob: Blob, fileName: string): Promise<void> {
-  const safeName = fileName.replace(/[\\/:*?"<>|]+/g, '-');
+// Shared file delivery used by every export/share action in the app.
+function safeExportName(filename: string): string {
+  return filename.replace(/[\\/:*?"<>|]+/g, '-');
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('อ่านข้อมูลไฟล์เพื่อบันทึกไม่สำเร็จ'));
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const comma = dataUrl.indexOf(',');
+      if (comma < 0) reject(new Error('แปลงไฟล์เป็น Base64 ไม่สำเร็จ'));
+      else resolve(dataUrl.slice(comma + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function announceExport(message: string): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('sc360:export-toast', { detail: { message } }));
+  }
+}
+
+export async function exportAndSaveFile(
+  blob: Blob,
+  filename: string,
+  mimeType: string = blob.type || 'application/octet-stream'
+): Promise<void> {
+  if (!blob || blob.size === 0) throw new Error('ไฟล์ว่าง ไม่สามารถบันทึกได้');
+  const safeName = safeExportName(filename);
   if (Capacitor.isNativePlatform()) {
-    const base64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('อ่านข้อมูลไฟล์เพื่อบันทึกไม่สำเร็จ'));
-      reader.onload = () => {
-        const result = String(reader.result || '');
-        const comma = result.indexOf(',');
-        if (comma < 0) reject(new Error('แปลงไฟล์เป็น Base64 ไม่สำเร็จ'));
-        else resolve(result.slice(comma + 1));
-      };
-      reader.readAsDataURL(blob);
-    });
+    await Filesystem.requestPermissions().catch(() => undefined);
+    const savedPath = `SMART-CASHIER-360/${safeName}`;
     await Filesystem.writeFile({
-      path: safeName,
-      data: base64,
-      directory: Directory.Cache,
+      path: savedPath,
+      data: await blobToBase64(blob),
+      directory: Directory.Documents,
       recursive: true,
     });
-    const saved = await Filesystem.getUri({ directory: Directory.Cache, path: safeName });
-    await Share.share({
-      title: safeName,
-      text: 'เอกสารพร้อมพิมพ์จาก SMART CASHIER 360',
-      files: [saved.uri],
-      dialogTitle: 'บันทึกหรือแชร์เอกสาร',
-    });
+    announceExport(`บันทึก ${safeName} สำเร็จแล้ว: Documents/SMART-CASHIER-360`);
     return;
   }
-  const url = URL.createObjectURL(blob);
+
+  const anchorSupportsDownload = typeof document !== 'undefined' && 'download' in document.createElement('a');
+  const canShareFiles = typeof navigator !== 'undefined'
+    && typeof navigator.share === 'function'
+    && (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [new File([blob], safeName, { type: mimeType })] }));
+  if (!anchorSupportsDownload && canShareFiles) {
+    const file = new File([blob], safeName, { type: mimeType });
+    await navigator.share({ files: [file], title: safeName, text: 'ไฟล์จาก SMART CASHIER 360' });
+    return;
+  }
+
+  const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = safeName;
   anchor.rel = 'noopener';
+  anchor.style.display = 'none';
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+  announceExport(`เริ่มดาวน์โหลด ${safeName}`);
+}
+
+export async function shareExportedFile(
+  blob: Blob,
+  filename: string,
+  title: string
+): Promise<void> {
+  if (!blob || blob.size === 0) throw new Error('ไฟล์ว่าง ไม่สามารถแชร์ได้');
+  const safeName = safeExportName(filename);
+  if (Capacitor.isNativePlatform()) {
+    const cachePath = `share/${safeName}`;
+    await Filesystem.writeFile({
+      path: cachePath,
+      data: await blobToBase64(blob),
+      directory: Directory.Cache,
+      recursive: true,
+    });
+    const fileUri = await Filesystem.getUri({ directory: Directory.Cache, path: cachePath });
+    await Share.share({
+      title,
+      text: title,
+      files: [fileUri.uri],
+      dialogTitle: 'แชร์ไฟล์',
+    });
+    return;
+  }
+
+  const file = new File([blob], safeName, { type: blob.type || 'application/octet-stream' });
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const shareData: ShareData = { files: [file], title, text: title };
+    if (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })) {
+      await navigator.share(shareData);
+      return;
+    }
+  }
+  await exportAndSaveFile(blob, safeName, file.type);
 }
 
 export async function exportComposedCanvasAsPNG(
@@ -235,18 +299,26 @@ export async function exportComposedCanvasAsPNG(
 ): Promise<void> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
-  await deliverPrintFile(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`);
+  await exportAndSaveFile(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`, 'image/png');
 }
 
 export async function exportComposedCanvasAsJPG(
   canvas: HTMLCanvasElement,
   fileName: string
 ): Promise<void> {
+  const flattened = document.createElement('canvas');
+  flattened.width = canvas.width;
+  flattened.height = canvas.height;
+  const context = flattened.getContext('2d');
+  if (!context) throw new Error('ไม่สามารถเตรียมพื้นหลัง JPG ได้');
+  context.fillStyle = '#FFFFFF';
+  context.fillRect(0, 0, flattened.width, flattened.height);
+  context.drawImage(canvas, 0, 0);
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', 0.96)
+    flattened.toBlob(resolve, 'image/jpeg', 0.95)
   );
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ JPG ได้');
-  await deliverPrintFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`);
+  await exportAndSaveFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`, 'image/jpeg');
 }
 
 /**
@@ -257,7 +329,7 @@ export async function exportComposedCanvasAsJPG(
 export async function exportJsPdfDocument(doc: jsPDF, fileName: string): Promise<void> {
   const pdfBlob = doc.output('blob');
   if (!pdfBlob || pdfBlob.size === 0) throw new Error('ไม่สามารถสร้างไฟล์ PDF ได้');
-  await deliverPrintFile(pdfBlob, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`);
+  await exportAndSaveFile(pdfBlob, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`, 'application/pdf');
 }
 
 export async function exportComposedCanvasAsPDF(

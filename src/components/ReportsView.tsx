@@ -46,6 +46,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   const [customDate, setCustomDate] = useState<string>(() => new Date().toLocaleDateString('en-CA'));
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [showAllRows, setShowAllRows] = useState<boolean>(false);
+  const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
 
   // BUG 09: Report detail + permission-guarded edit/delete
   const [selectedTx, setSelectedTx] = useState<TransactionRecord | null>(null);
@@ -199,6 +200,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
     setActionMsg(msg);
     setTimeout(() => setActionMsg(''), 3000);
   };
+
+  const openDayTransactions = (dayKey: string) => setSelectedDayKey(dayKey);
+
+  const selectedDay = dailyRowsAll.find((day) => day.key === selectedDayKey) || null;
+  const selectedDayTransactions = selectedDayKey
+    ? filteredTransactions
+        .filter((tx) => new Date(tx.createdAt).toLocaleDateString('en-CA') === selectedDayKey)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    : [];
 
   const openTransactionDetail = (tx: TransactionRecord) => {
     setSelectedTx(tx);
@@ -463,7 +473,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   <button
                     key={day.key}
                     type="button"
-                    onClick={() => setHoveredDay(`${day.label}: ฿${formatTHB(day.total)} (${day.count} ครั้ง)`)}
+                    onClick={() => {
+                      setHoveredDay(`${day.label}: ฿${formatTHB(day.total)} (${day.count} ครั้ง)`);
+                      openDayTransactions(day.key);
+                    }}
                     onMouseEnter={() =>
                       setHoveredDay(`${day.label}: ฿${formatTHB(day.total)} (${day.count} ครั้ง)`)
                     }
@@ -615,7 +628,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
                   {[...dailyRowsAll].reverse().map((row) => (
-                    <tr key={row.key}>
+                    <tr
+                      key={row.key}
+                      onClick={() => openDayTransactions(row.key)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openDayTransactions(row.key); }}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`ดูรายการบิลวันที่ ${row.label}`}
+                      className="cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                    >
                       <td className="py-2 pr-3 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                         {row.label}
                       </td>
@@ -697,6 +718,46 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 </div>
               </button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Daily Report Drill-down Modal */}
+      {selectedDay && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`รายการบิลวันที่ ${selectedDay.label}`}
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm sm:p-4"
+        >
+          <div className="w-full sm:max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">รายการบิลวันที่ {selectedDay.label}</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{selectedDay.key} · {selectedDay.count} บิล · รวม ฿{formatTHB(selectedDay.total)}</p>
+              </div>
+              <button type="button" onClick={() => setSelectedDayKey(null)} aria-label="ปิดรายการรายวัน" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="rounded-xl bg-emerald-500/10 p-3"><div className="text-slate-500 dark:text-slate-400">เงินสด</div><div className="mt-1 font-mono font-bold text-emerald-600">฿{formatTHB(selectedDay.cashTotal)}</div></div>
+              <div className="rounded-xl bg-blue-500/10 p-3"><div className="text-slate-500 dark:text-slate-400">QR</div><div className="mt-1 font-mono font-bold text-blue-600">฿{formatTHB(selectedDay.qrTotal)}</div></div>
+              <div className="rounded-xl bg-amber-500/10 p-3"><div className="text-slate-500 dark:text-slate-400">ผสม</div><div className="mt-1 font-mono font-bold text-amber-600">฿{formatTHB(selectedDay.mixedTotal)}</div></div>
+            </div>
+            {selectedDayTransactions.length === 0 ? (
+              <p className="py-6 text-center text-sm text-slate-500">ไม่พบรายการบิลในวันนี้</p>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {selectedDayTransactions.map((tx) => (
+                  <button key={tx.id} type="button" onClick={() => { setSelectedDayKey(null); openTransactionDetail(tx); }} className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <div className="min-w-0"><div className="text-sm font-bold text-slate-900 dark:text-white">บิล #{tx.receiptNo}</div><div className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{formatThaiDateTime(tx.createdAt)} · {formatPaymentMethodThai(tx.paymentMethod)}</div></div>
+                    <div className="flex shrink-0 items-center gap-2"><span className="font-mono text-sm font-extrabold text-emerald-600 dark:text-emerald-400">฿{formatTHB(tx.netTotal)}</span><ChevronRight className="h-4 w-4 text-slate-400" /></div>
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="text-center text-[11px] text-slate-500 dark:text-slate-400">แตะบิลเพื่อดูรายละเอียดสินค้าและการชำระเงิน</p>
           </div>
         </div>
       )}

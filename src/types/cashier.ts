@@ -59,6 +59,7 @@ export interface TransactionRecord {
 export interface AppSettings {
   shopName: string;
   shopPhone: string;
+  promptPayAccountName: string;
   promptPayType: PromptPayType;
   promptPayNumber: string;
   defaultVatEnabled: boolean;
@@ -66,6 +67,21 @@ export interface AppSettings {
   hapticEnabled: boolean;
   voiceEnabled: boolean;
   calcSoundEnabled: boolean;
+  uiScale: 0.9 | 1 | 1.1 | 1.2;
+  layoutDensity: 'compact' | 'normal' | 'spacious';
+  showDiscountControl: boolean;
+  showVatControl: boolean;
+  marqueeEnabled: boolean;
+  marqueeText: string;
+  marqueeFontSize: number;
+  marqueeTextColor: string;
+  marqueeBackgroundColor: string;
+  marqueeSpeed: number;
+  marqueeDirection: 'left' | 'right' | 'up' | 'down';
+  marqueeLoop: boolean;
+  /** none = no blink, border = blink the frame, text = blink only the text */
+  marqueeBlinkMode: 'none' | 'box' | 'border' | 'text';
+  marqueeBlink: boolean;
 }
 
 export interface BackupPayload {

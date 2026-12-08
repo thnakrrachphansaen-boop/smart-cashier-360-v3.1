@@ -5,6 +5,7 @@ import { AppSettings, BackupPayload, PaymentMethod, TransactionRecord } from '..
 import { ThermalPrinterProfile } from '../types/printer';
 import { formatTHB } from './calculatorEngine';
 import { formatPromptPayDisplay } from './promptPay';
+import { exportAndSaveFile, exportJsPdfDocument, shareExportedFile } from './thermalRenderer';
 
 export function formatThaiDateTime(iso: string): string {
   try {
@@ -75,14 +76,9 @@ export function formatPaymentMethodThai(method: PaymentMethod): string {
 }
 
 export function triggerFileDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  void exportAndSaveFile(blob, filename, blob.type || 'application/octet-stream').catch((error: unknown) => {
+    console.error('Export failed:', error);
+  });
 }
 
 /**
@@ -254,12 +250,14 @@ export function exportBackupJSON(settings: AppSettings, transactions: Transactio
 
 /**
  * Render PromptPay QR Card onto a crisp high-res PNG canvas for download/share.
+ * Optional account holder label is presentation-only and is not encoded in the PromptPay payload.
  */
 export async function renderPromptPayCardCanvas(options: {
   payload: string;
   amount: number;
   promptPayNumber: string;
   shopName: string;
+  accountName?: string;
   transactionRefNo?: string;
   timestampText?: string;
 }): Promise<HTMLCanvasElement> {
@@ -288,6 +286,11 @@ export async function renderPromptPayCardCanvas(options: {
   ctx.fillStyle = '#BAE6FD';
   ctx.font = '500 22px "Noto Sans Thai", sans-serif';
   ctx.fillText(options.shopName || 'SMART CASHIER 360', width / 2, 106);
+  if (options.accountName?.trim()) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '600 19px "Noto Sans Thai", sans-serif';
+    ctx.fillText(`ชื่อบัญชีรับเงิน: ${options.accountName.trim()}`, width / 2, 132);
+  }
 
   // Generate QR code canvas
   const qrCanvas = document.createElement('canvas');
@@ -685,33 +688,14 @@ export async function shareOrDownloadCanvasPNG(
 ): Promise<'shared' | 'downloaded'> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('ไม่สามารถสร้างรูปภาพได้');
-
-  const file = new File([blob], filename, { type: 'image/png' });
-  if (
-    typeof navigator !== 'undefined' &&
-    typeof navigator.share === 'function' &&
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files: [file] })
-  ) {
-    try {
-      await navigator.share({
-        title,
-        files: [file],
-      });
-      return 'shared';
-    } catch {
-      // User cancelled share or browser blocked; fallback to download
-    }
-  }
-
-  triggerFileDownload(blob, filename);
-  return 'downloaded';
+  await shareExportedFile(blob, filename, title);
+  return 'shared';
 }
 
-export function downloadReceiptPDF(
+export async function downloadReceiptPDF(
   tx: TransactionRecord,
   profile?: Partial<ThermalPrinterProfile>
-): void {
+): Promise<void> {
   const canvas = renderReceiptCanvas(tx, profile);
   const imgData = canvas.toDataURL('image/png');
   const pdfWidth = Math.max(30, profile?.paperWidthMm || 80);
@@ -728,7 +712,7 @@ export function downloadReceiptPDF(
     format: [pdfWidth, pdfHeight],
   });
   doc.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
-  doc.save(`receipt-${tx.receiptNo}-${pdfWidth}mm.pdf`);
+  await exportJsPdfDocument(doc, `receipt-${tx.receiptNo}-${pdfWidth}mm.pdf`);
 }
 
 export interface ReportDailyRow {
@@ -996,7 +980,7 @@ function buildReportCanvas(
 /**
  * Export Thai Summary Report as crisp PDF via high-DPI Canvas -> jsPDF.
  */
-export function downloadReportPDF(report: ReportSummaryExport): void {
+export async function downloadReportPDF(report: ReportSummaryExport): Promise<void> {
   const singlePageFit = report.dailyRows.length <= 8 && report.transactions.length <= 6;
   const firstCanvas = buildReportCanvas(report, singlePageFit);
 
@@ -1042,7 +1026,7 @@ export function downloadReportPDF(report: ReportSummaryExport): void {
   }
 
   const dateStamp = new Date().toISOString().slice(0, 10);
-  doc.save(`smart-cashier-360-report-${dateStamp}.pdf`);
+  await exportJsPdfDocument(doc, `smart-cashier-360-report-${dateStamp}.pdf`);
 }
 
 export async function downloadReportPNG(report: ReportSummaryExport): Promise<void> {
@@ -1341,10 +1325,10 @@ function renderHistoryPageCanvas(options: {
   return canvas;
 }
 
-export function exportTransactionsToPDF(
+export async function exportTransactionsToPDF(
   transactions: TransactionRecord[],
   filterLabel = 'รายการทั้งหมด'
-): void {
+): Promise<void> {
   const rowsPerPage = 22;
   const chunks: TransactionRecord[][] = [];
   for (let i = 0; i < transactions.length; i += rowsPerPage) {
@@ -1381,7 +1365,7 @@ export function exportTransactionsToPDF(
   });
 
   const dateStamp = new Date().toISOString().slice(0, 10);
-  doc.save(`smart-cashier-360-history-${dateStamp}.pdf`);
+  await exportJsPdfDocument(doc, `smart-cashier-360-history-${dateStamp}.pdf`);
 }
 
 export async function exportTransactionsToPNG(

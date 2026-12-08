@@ -6,8 +6,15 @@ export type CalcSoundType =
   | 'equals'
   | 'paymentSuccess';
 
+const LS_KEYPAD_VOLUME = 'keypadVolume';
 let audioCtx: AudioContext | null = null;
 let globalCalcSoundEnabled = true;
+let globalKeypadVolume = (() => {
+  try {
+    const stored = Number(localStorage.getItem(LS_KEYPAD_VOLUME));
+    return Number.isFinite(stored) ? Math.max(0, Math.min(100, stored)) : 60;
+  } catch { return 60; }
+})();
 
 export function setGlobalCalcSoundEnabled(enabled: boolean): void {
   globalCalcSoundEnabled = enabled;
@@ -15,6 +22,15 @@ export function setGlobalCalcSoundEnabled(enabled: boolean): void {
 
 export function isGlobalCalcSoundEnabled(): boolean {
   return globalCalcSoundEnabled;
+}
+
+export function getKeypadVolume(): number {
+  return globalKeypadVolume;
+}
+
+export function setKeypadVolume(value: number): void {
+  globalKeypadVolume = Math.max(0, Math.min(100, Math.round(value)));
+  try { localStorage.setItem(LS_KEYPAD_VOLUME, String(globalKeypadVolume)); } catch { /* storage unavailable */ }
 }
 
 function getAudioContext(): AudioContext | null {
@@ -43,7 +59,8 @@ function playTone(
   durationSec: number,
   gainPeak: number,
   type: OscillatorType = 'sine',
-  delaySec = 0
+  delaySec = 0,
+  volumeScale = 1
 ): void {
   try {
     const now = ctx.currentTime + delaySec;
@@ -56,7 +73,7 @@ function playTone(
     }
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.005);
+    gain.gain.linearRampToValueAtTime(gainPeak * volumeScale, now + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
@@ -76,30 +93,42 @@ export function playCalcSound(
   sound: CalcSoundType,
   enabled: boolean = globalCalcSoundEnabled
 ): void {
-  if (!enabled) return;
+  if (!enabled || !globalCalcSoundEnabled || globalKeypadVolume <= 0) return;
   const ctx = getAudioContext();
   if (!ctx) return;
+  const volume = globalKeypadVolume / 100;
 
   switch (sound) {
     case 'digit':
-      playTone(ctx, 880, 620, 0.035, 0.06, 'sine');
+      playTone(ctx, 880, 620, 0.035, 0.06, 'sine', 0, volume);
       break;
     case 'operator':
-      playTone(ctx, 640, 520, 0.045, 0.065, 'triangle');
+      playTone(ctx, 640, 520, 0.045, 0.065, 'triangle', 0, volume);
       break;
     case 'delete':
-      playTone(ctx, 460, 310, 0.045, 0.065, 'sine');
+      playTone(ctx, 460, 310, 0.045, 0.065, 'sine', 0, volume);
       break;
     case 'clear':
-      playTone(ctx, 520, 340, 0.045, 0.06, 'triangle', 0);
-      playTone(ctx, 380, 260, 0.055, 0.05, 'triangle', 0.05);
+      playTone(ctx, 520, 340, 0.045, 0.06, 'triangle', 0, volume);
+      playTone(ctx, 380, 260, 0.055, 0.05, 'triangle', 0.05, volume);
       break;
     case 'equals':
-      playTone(ctx, 784, 1046, 0.075, 0.08, 'sine');
+      playTone(ctx, 784, 1046, 0.075, 0.08, 'sine', 0, volume);
       break;
     case 'paymentSuccess':
-      playTone(ctx, 784, 784, 0.09, 0.09, 'sine', 0);
-      playTone(ctx, 1046.5, 1046.5, 0.14, 0.1, 'sine', 0.095);
+      playPaymentSuccessChime(globalKeypadVolume / 100);
       break;
   }
 }
+
+
+/** Short, gentle payment confirmation chime. Uses the voice-volume channel, not keypad volume. */
+export function playPaymentSuccessChime(volume: number): void {
+  if (volume <= 0) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const level = Math.max(0, Math.min(1, volume));
+  playTone(ctx, 740, 740, 0.11, 0.10, 'sine', 0, level);
+  playTone(ctx, 988, 988, 0.16, 0.095, 'sine', 0.105, level);
+}
+

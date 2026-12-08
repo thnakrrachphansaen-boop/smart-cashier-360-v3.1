@@ -12,6 +12,7 @@ const LS_SETTINGS_KEY = 'sc360_settings_v1';
 export const DEFAULT_SETTINGS: AppSettings = {
   shopName: 'ร้านค้าของฉัน',
   shopPhone: '',
+  promptPayAccountName: '',
   promptPayType: 'mobile',
   promptPayNumber: '',
   defaultVatEnabled: false,
@@ -19,6 +20,20 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hapticEnabled: true,
   voiceEnabled: true,
   calcSoundEnabled: true,
+  uiScale: 1,
+  layoutDensity: 'normal',
+  showDiscountControl: true,
+  showVatControl: true,
+  marqueeEnabled: true,
+  marqueeText: 'ยินดีต้อนรับ ขอบคุณที่ใช้บริการ',
+  marqueeFontSize: 14,
+  marqueeTextColor: '#FFFFFF',
+  marqueeBackgroundColor: '#14532D',
+  marqueeSpeed: 20,
+  marqueeDirection: 'left',
+  marqueeLoop: true,
+  marqueeBlinkMode: 'none',
+  marqueeBlink: false,
 };
 
 function openDatabase(): Promise<IDBDatabase | null> {
@@ -69,6 +84,26 @@ function writeLocalTransactions(txs: TransactionRecord[]): void {
 function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
   const legacyVoice = loadVoiceEnabled();
   const promptPayNum = typeof raw?.promptPayNumber === 'string' ? raw.promptPayNumber : '';
+  let savedUiScale: number | undefined;
+  let savedLayoutDensity: string | undefined;
+  try {
+    const storedScale = localStorage.getItem('sc360_ui_scale_v1');
+    const storedDensity = localStorage.getItem('sc360_layout_density_v1');
+    if (storedScale !== null) savedUiScale = Number(storedScale);
+    if (storedDensity !== null) savedLayoutDensity = storedDensity;
+  } catch {
+    // localStorage may be unavailable in restricted WebViews
+  }
+  const scaleCandidate = raw?.uiScale ?? savedUiScale;
+  const uiScale: AppSettings['uiScale'] =
+    scaleCandidate === 0.9 || scaleCandidate === 1 || scaleCandidate === 1.1 || scaleCandidate === 1.2
+      ? scaleCandidate
+      : 1;
+  const densityCandidate = raw?.layoutDensity ?? savedLayoutDensity;
+  const layoutDensity: AppSettings['layoutDensity'] =
+    densityCandidate === 'compact' || densityCandidate === 'normal' || densityCandidate === 'spacious'
+      ? densityCandidate
+      : 'normal';
   const inferredType =
     raw?.promptPayType === 'national_id' || raw?.promptPayType === 'mobile'
       ? raw.promptPayType
@@ -82,6 +117,7 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
         ? raw.shopName
         : DEFAULT_SETTINGS.shopName,
     shopPhone: typeof raw?.shopPhone === 'string' ? raw.shopPhone : '',
+    promptPayAccountName: typeof raw?.promptPayAccountName === 'string' ? raw.promptPayAccountName : '',
     promptPayType: inferredType,
     promptPayNumber: promptPayNum,
     defaultVatEnabled: Boolean(raw?.defaultVatEnabled),
@@ -89,6 +125,25 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
     hapticEnabled: raw?.hapticEnabled !== false,
     voiceEnabled: typeof raw?.voiceEnabled === 'boolean' ? raw.voiceEnabled : legacyVoice,
     calcSoundEnabled: raw?.calcSoundEnabled !== false,
+    uiScale,
+    layoutDensity,
+    showDiscountControl: raw?.showDiscountControl !== false,
+    showVatControl: raw?.showVatControl !== false,
+    marqueeEnabled: raw?.marqueeEnabled !== false,
+    marqueeText: typeof raw?.marqueeText === 'string' ? raw.marqueeText : DEFAULT_SETTINGS.marqueeText,
+    marqueeFontSize: Number.isFinite(raw?.marqueeFontSize) ? Math.min(96, Math.max(10, Number(raw?.marqueeFontSize))) : DEFAULT_SETTINGS.marqueeFontSize,
+    marqueeTextColor: typeof raw?.marqueeTextColor === 'string' ? raw.marqueeTextColor : DEFAULT_SETTINGS.marqueeTextColor,
+    marqueeBackgroundColor: typeof raw?.marqueeBackgroundColor === 'string' ? raw.marqueeBackgroundColor : DEFAULT_SETTINGS.marqueeBackgroundColor,
+    marqueeSpeed: Number.isFinite(raw?.marqueeSpeed) ? Math.min(120, Math.max(5, Number(raw?.marqueeSpeed))) : DEFAULT_SETTINGS.marqueeSpeed,
+    marqueeDirection: raw?.marqueeDirection === 'right' || raw?.marqueeDirection === 'up' || raw?.marqueeDirection === 'down' ? raw.marqueeDirection : 'left',
+    marqueeLoop: raw?.marqueeLoop !== false,
+    marqueeBlinkMode:
+      raw?.marqueeBlinkMode === 'border' || raw?.marqueeBlinkMode === 'box' || raw?.marqueeBlinkMode === 'text' || raw?.marqueeBlinkMode === 'none'
+        ? raw.marqueeBlinkMode
+        : raw?.marqueeBlink === true
+          ? 'text'
+          : DEFAULT_SETTINGS.marqueeBlinkMode,
+    marqueeBlink: raw?.marqueeBlink === true,
   };
 }
 
@@ -128,6 +183,13 @@ export async function loadSettings(): Promise<AppSettings> {
 export async function saveSettings(settings: AppSettings): Promise<void> {
   const normalized = normalizeSettings(settings);
   saveVoiceEnabled(normalized.voiceEnabled);
+
+  try {
+    localStorage.setItem('sc360_ui_scale_v1', String(normalized.uiScale));
+    localStorage.setItem('sc360_layout_density_v1', normalized.layoutDensity);
+  } catch {
+    // Settings are also persisted through the existing IndexedDB/localStorage store
+  }
 
   try {
     localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(normalized));
@@ -340,6 +402,7 @@ export function validateBackupPayload(raw: unknown): {
   const settings = normalizeSettings({
     shopName: typeof rawSettings.shopName === 'string' ? rawSettings.shopName : DEFAULT_SETTINGS.shopName,
     shopPhone: typeof rawSettings.shopPhone === 'string' ? rawSettings.shopPhone : '',
+    promptPayAccountName: typeof rawSettings.promptPayAccountName === 'string' ? rawSettings.promptPayAccountName : '',
     promptPayType:
       rawSettings.promptPayType === 'national_id' || rawSettings.promptPayType === 'mobile'
         ? rawSettings.promptPayType
