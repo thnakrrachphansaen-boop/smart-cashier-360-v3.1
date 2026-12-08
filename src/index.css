@@ -303,3 +303,139 @@
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+/* SMART CASHIER 360 responsive cashier layout safeguards */
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.app-shell {
+  min-height: 100dvh;
+  height: auto;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.content-scroll-under-bar {
+  min-height: 0;
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.calculator-workspace-layout,
+.calculator-left-column,
+.calculator-right-column {
+  min-width: 0;
+}
+
+.calculator-keypad {
+  grid-auto-rows: minmax(52px, auto);
+}
+
+.calculator-keypad > button {
+  height: 52px;
+  min-height: 52px;
+  max-height: 52px;
+}
+
+.calculator-keypad > button.row-span-2 {
+  height: 108px;
+  max-height: 108px;
+}
+
+@media (orientation: portrait) {
+  .app-shell,
+  .content-scroll-under-bar {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: visible;
+  }
+
+  .calculator-workspace-layout {
+    height: auto;
+    min-height: 0;
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-right-column {
+    height: auto;
+    overflow: visible;
+  }
+
+  .calculator-right-column > section {
+    min-height: 0;
+  }
+
+  .calculator-keypad {
+    flex: none;
+    grid-template-rows: repeat(5, 52px);
+    grid-auto-rows: 52px;
+    gap: 0.5rem;
+  }
+
+  .calculator-keypad > button {
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+  }
+
+  .calculator-keypad > button.row-span-2 {
+    height: 108px;
+    max-height: 108px;
+  }
+}
+
+@media (orientation: landscape) {
+  .calculator-workspace-layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    height: auto;
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-keypad {
+    grid-template-rows: repeat(5, minmax(clamp(38px, 6.5vh, 48px), auto));
+    grid-auto-rows: minmax(clamp(38px, 6.5vh, 48px), auto);
+    gap: clamp(0.25rem, 0.7vh, 0.45rem);
+  }
+
+  .calculator-keypad > button {
+    height: clamp(38px, 6.5vh, 48px);
+    min-height: clamp(38px, 6.5vh, 48px);
+    max-height: clamp(38px, 6.5vh, 48px);
+    font-size: clamp(0.9rem, 2.7vh, 1.8rem);
+  }
+
+  .calculator-keypad > button.row-span-2 {
+    height: calc(2 * clamp(38px, 6.5vh, 48px) + clamp(0.25rem, 0.7vh, 0.45rem));
+    max-height: none;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .calculator-workspace-layout {
+    min-height: 0;
+  }
+  .calculator-left-column,
+  .calculator-right-column {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+  }
+}
