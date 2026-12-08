@@ -11,7 +11,6 @@ import {
   RotateCcw,
   RotateCw,
   ShoppingBag,
-  Sticker,
   Trash2,
   UtensilsCrossed,
   Zap,
@@ -97,7 +96,6 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
   batchQueue,
   onBatchQueueChange,
   onOpenFullBuilderWithOrder,
-  onSwitchToLabelDesigner,
   backSignal = 0,
   onOverlayChange,
 }) => {
@@ -468,19 +466,6 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
             </button>
           </div>
 
-      {onSwitchToLabelDesigner && (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={onSwitchToLabelDesigner}
-            className="min-h-[46px] w-full sm:w-auto sm:min-w-[260px] inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 px-5 py-2.5 text-sm font-extrabold text-emerald-800 dark:text-emerald-300 shadow-sm"
-          >
-            <Sticker className="h-4 w-4" />
-            ใบปะหน้าพร้อมพิมพ์
-          </button>
-        </div>
-      )}
-
       <div className="grab-quickprint-layout grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* LEFT: Ultra-Fast Order Entry & Keypad */}
         <div className="grab-quickprint-entry-column lg:col-span-7 space-y-3">
@@ -610,8 +595,30 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
               } disabled:opacity-60 text-white text-base font-black inline-flex items-center justify-center gap-2 shadow-md`}
             >
               <Printer className="h-5 w-5" />
-              <span>{isPrinting ? 'กำลังส่งพิมพ์...' : `พิมพ์ใบปะหน้าด่วน #${orderType}`}</span>
+              <span>{isPrinting ? 'กำลังเตรียมตัวอย่าง...' : `ดูตัวอย่างและสั่งพิมพ์ #${orderType}`}</span>
             </button>
+
+            {/* Live paper preview directly below the order action button */}
+            <div className="rounded-2xl bg-slate-200/75 dark:bg-[#070B14] border border-slate-300 dark:border-slate-800 p-3 flex flex-col items-center gap-2">
+              <div className="w-full flex items-center justify-between text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                <span>ตัวอย่างใบปะหน้า</span>
+                <span>{previewDims.w}×{previewDims.h} มม.</span>
+              </div>
+              {previewUrl ? (
+                <div
+                  className="bg-white shadow-md border border-slate-300 overflow-hidden"
+                  style={{
+                    width: `${Math.min(310, Math.max(155, Math.round(previewDims.w * 3.1)))}px`,
+                  }}
+                >
+                  <img src={previewUrl} alt="ตัวอย่างใบปะหน้าออเดอร์" className="w-full h-auto block" />
+                </div>
+              ) : (
+                <div className="min-h-[140px] flex items-center justify-center text-xs text-slate-500">
+                  กำลังสร้างตัวอย่าง...
+                </div>
+              )}
+            </div>
 
             {/* Quick Recent Order Chips */}
             {recentSameTypeOrders.length > 0 && (
@@ -776,24 +783,6 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
                   {p.label}
                 </button>
               ))}
-            </div>
-
-            {/* Live High-DPI Canvas Preview */}
-            <div className="rounded-2xl bg-slate-200/75 dark:bg-[#070B14] border border-slate-300 dark:border-slate-800 p-3 flex flex-col items-center justify-center min-h-[190px]">
-              {previewUrl && (
-                <div
-                  className="bg-white shadow-md border border-slate-300 overflow-hidden"
-                  style={{
-                    width: `${Math.min(310, Math.max(155, Math.round(previewDims.w * 3.1)))}px`,
-                  }}
-                >
-                  <img
-                    src={previewUrl}
-                    alt="ตัวอย่างป้ายพิมพ์ด่วนความคมชัดสูง"
-                    className="w-full h-auto block"
-                  />
-                </div>
-              )}
             </div>
 
             {/* 1-Tap Quick Print Action Buttons */}
