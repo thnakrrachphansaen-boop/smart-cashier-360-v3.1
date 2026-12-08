@@ -636,3 +636,26 @@
   .calculator-keypad > button { min-height: 38px; }
   .calculator-keypad > button.row-span-2 { min-height: 78px; }
 }
+
+
+/* Grab quick-print: reorder the existing sections without changing handlers or data flow.
+   1) live label preview, 2) order number entry, 3) GF/GM selector */
+.grab-quickprint-layout {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+.grab-quickprint-entry-column,
+.grab-quickprint-preview-column {
+  display: contents;
+}
+.grab-quickprint-preview-card,
+.grab-quickprint-order-entry,
+.grab-quickprint-type-switcher {
+  grid-column: 1 / -1 !important;
+  width: 100%;
+  min-width: 0;
+}
+.grab-quickprint-preview-card { grid-row: 1; }
+.grab-quickprint-order-entry { grid-row: 2; }
+.grab-quickprint-type-switcher { grid-row: 3; }
