@@ -267,7 +267,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
           <div>
             {/* Compact Top Row: Prominent Label + Items trigger + Discount trigger + VAT toggle + Quick Theme */}
             <div className="flex items-center justify-between gap-1.5 flex-wrap">
-              <span className="text-xl sm:text-3xl lg:text-[2rem] leading-tight font-black tracking-tight text-emerald-700 dark:text-emerald-400 shrink-0">
+              <span className="text-base sm:text-xl lg:text-2xl leading-tight font-black tracking-tight text-emerald-700 dark:text-emerald-400 shrink-0">
                 ยอดที่ต้องชำระ
               </span>
               <div className="flex items-center gap-1.5">
@@ -331,7 +331,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'clip',
-                      fontSize: `clamp(1.15rem, ${Math.min(15, 96 / Math.max(1, formatTHB(summary.netTotal).length))}vw, 5.5rem)`,
+                      fontSize: `clamp(1.3rem, ${Math.min(18, 108 / Math.max(1, formatTHB(summary.netTotal).length))}vw, 6.25rem)`,
                     }}
                   >
                     {formatTHB(summary.netTotal)}
