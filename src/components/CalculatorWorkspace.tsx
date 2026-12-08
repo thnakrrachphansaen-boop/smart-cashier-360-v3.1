@@ -254,9 +254,9 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
   const hasDiscountOrVat = summary.discountAmount > 0 || vatEnabled;
 
   return (
-    <div className="w-full min-h-full flex flex-col lg:grid lg:grid-cols-12 landscape:grid landscape:grid-cols-12 gap-2 sm:gap-4 lg:gap-6">
+    <div className="calculator-workspace-layout w-full min-h-full flex flex-col lg:grid lg:grid-cols-12 landscape:grid landscape:grid-cols-12 gap-2 sm:gap-4 lg:gap-6">
       {/* LEFT/TOP COLUMN: Enlarged Payment Display, Quick Options, Larger Payment Triggers */}
-      <div className="shrink-0 lg:col-span-6 landscape:col-span-6 flex flex-col gap-2 sm:gap-3 lg:h-full lg:min-h-0 landscape:h-full landscape:min-h-0">
+      <div className="calculator-left-column shrink-0 lg:col-span-6 landscape:col-span-6 flex flex-col gap-2 sm:gap-3 lg:h-full lg:min-h-0 landscape:h-full landscape:min-h-0">
         {/* Primary Total Display Card */}
         <section
           aria-label="หน้าจอแสดงยอดเงิน"
@@ -534,7 +534,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
       </div>
 
       {/* RIGHT/BOTTOM COLUMN: Larger Number Buttons + Smaller Operator Keys */}
-      <div className="flex-1 min-h-0 flex flex-col lg:col-span-6 landscape:col-span-6 lg:h-full">
+      <div className="calculator-right-column flex-1 min-h-0 flex flex-col lg:col-span-6 landscape:col-span-6 lg:h-full">
         <section
           aria-label="แป้นเครื่องคิดเลข"
           className="flex-1 min-h-0 flex flex-col rounded-2xl sm:rounded-3xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-2 sm:p-4 shadow-sm"
@@ -554,7 +554,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             </button>
           </div>
 
-          <div className="flex-1 min-h-0 grid grid-cols-[1.22fr_1.22fr_1.22fr_0.78fr] grid-rows-[repeat(5,minmax(54px,1fr))] gap-2 sm:gap-2.5">
+          <div className="calculator-keypad flex-1 min-h-0 grid grid-cols-[1.22fr_1.22fr_1.22fr_0.78fr] grid-rows-[repeat(5,minmax(54px,1fr))] gap-2 sm:gap-2.5">
             {/* Row 1: Compact utility & operator keys (AC, Backspace, ÷, ×) */}
             <button
               type="button"
