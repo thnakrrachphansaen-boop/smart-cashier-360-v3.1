@@ -598,3 +598,44 @@
     max-height: none;
   }
 }
+
+
+/* Customer marquee: clipped, responsive and direction-aware. */
+.sc360-marquee {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin-top: 0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.sc360-marquee > span {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  will-change: transform;
+}
+.sc360-marquee-left > span { animation-name: sc360-marquee-left; animation-timing-function: linear; }
+.sc360-marquee-right > span { animation-name: sc360-marquee-right; animation-timing-function: linear; }
+.sc360-marquee-up, .sc360-marquee-down { height: 42px; justify-content: center; }
+.sc360-marquee-up > span { animation-name: sc360-marquee-up; animation-timing-function: linear; }
+.sc360-marquee-down > span { animation-name: sc360-marquee-down; animation-timing-function: linear; }
+.sc360-marquee-loop > span { animation-iteration-count: infinite; }
+.sc360-marquee-once > span { animation-iteration-count: 1; animation-fill-mode: forwards; }
+.sc360-marquee-left > span, .sc360-marquee-right > span { animation-duration: 20s; }
+.sc360-marquee-up > span, .sc360-marquee-down > span { animation-duration: 20s; }
+@keyframes sc360-marquee-left { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+@keyframes sc360-marquee-right { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes sc360-marquee-up { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
+@keyframes sc360-marquee-down { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sc360-marquee > span { animation: none !important; transform: none !important; }
+}
