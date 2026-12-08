@@ -423,7 +423,7 @@ export default function App() {
       <main
         className={`content-scroll-under-bar flex-1 min-h-0 mx-auto w-full max-w-6xl ${
           activeTab === 'calculator'
-            ? 'px-2 sm:px-6 pt-2 sm:py-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-4 landscape:pb-2 overflow-y-auto custom-scrollbar flex flex-col'
+            ? 'px-2 sm:px-6 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] sm:pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-4 landscape:pb-2 overflow-y-auto custom-scrollbar flex flex-col'
             : activeTab === 'order_system'
             ? 'px-3.5 sm:px-6 pt-3 pt-safe pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-8 landscape:pb-4 overflow-y-auto custom-scrollbar'
             : 'px-3.5 sm:px-6 pt-3 pt-safe pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8 landscape:pb-4 overflow-y-auto custom-scrollbar'
