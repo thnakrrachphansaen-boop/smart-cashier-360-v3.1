@@ -21,18 +21,28 @@ interface ReceiptModalProps {
 }
 
 const RECEIPT_PAPER_OPTIONS = [
-  { id: '58mm', label: '58 มม.', widthMm: 58, heightMm: 120, mode: 'continuous' as const },
-  { id: '80mm', label: '80 มม.', widthMm: 80, heightMm: 150, mode: 'continuous' as const },
-  { id: '110mm', label: '110 มม.', widthMm: 110, heightMm: 180, mode: 'continuous' as const },
-  { id: '80x50', label: '80×50 มม.', widthMm: 80, heightMm: 50, mode: 'label' as const },
-  { id: '100x75', label: '100×75 มม.', widthMm: 100, heightMm: 75, mode: 'label' as const },
-  { id: '100x150', label: '100×150 มม.', widthMm: 100, heightMm: 150, mode: 'label' as const },
+  { id: '58mm', label: 'ม้วน 58 มม.', widthMm: 58, heightMm: 120, mode: 'continuous' as const },
+  { id: '80mm', label: 'ม้วน 80 มม.', widthMm: 80, heightMm: 150, mode: 'continuous' as const },
+  { id: '110mm', label: 'ม้วน 110 มม.', widthMm: 110, heightMm: 180, mode: 'continuous' as const },
+  { id: '30x20', label: '30 × 20', widthMm: 30, heightMm: 20, mode: 'label' as const },
+  { id: '40x30', label: '40 × 30', widthMm: 40, heightMm: 30, mode: 'label' as const },
+  { id: '50x30', label: '50 × 30', widthMm: 50, heightMm: 30, mode: 'label' as const },
+  { id: '50x40', label: '50 × 40', widthMm: 50, heightMm: 40, mode: 'label' as const },
+  { id: '50x80', label: '50 × 80', widthMm: 50, heightMm: 80, mode: 'label' as const },
+  { id: '60x40', label: '60 × 40', widthMm: 60, heightMm: 40, mode: 'label' as const },
+  { id: '70x40', label: '70 × 40', widthMm: 70, heightMm: 40, mode: 'label' as const },
+  { id: '80x50', label: '80 × 50', widthMm: 80, heightMm: 50, mode: 'label' as const },
+  { id: '100x75', label: '100 × 75', widthMm: 100, heightMm: 75, mode: 'label' as const },
+  { id: '100x150', label: '100 × 150', widthMm: 100, heightMm: 150, mode: 'label' as const },
 ];
 
 export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose }) => {
   const [feedback, setFeedback] = useState<string>('');
   const [previewOpen, setPreviewOpen] = useState<boolean>(false);
-  const [paperOptionId, setPaperOptionId] = useState<string>('80mm');
+  const [paperOptionId, setPaperOptionId] = useState<string>(() => { try { return localStorage.getItem('sc360_receipt_paper_id_v1') || '80mm'; } catch { return '80mm'; } });
+  const [customWidthMm, setCustomWidthMm] = useState<number>(() => { try { return Number(localStorage.getItem('sc360_receipt_custom_width_v1')) || 80; } catch { return 80; } });
+  const [customHeightMm, setCustomHeightMm] = useState<number>(() => { try { return Number(localStorage.getItem('sc360_receipt_custom_height_v1')) || 100; } catch { return 100; } });
+  const [customHeightMode, setCustomHeightMode] = useState<'auto' | 'fixed'>(() => { try { return localStorage.getItem('sc360_receipt_custom_height_mode_v1') === 'fixed' ? 'fixed' : 'auto'; } catch { return 'auto'; } });
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [fontScale, setFontScale] = useState<number>(1.0);
   const [viewMode, setViewMode] = useState<'crisp_canvas' | 'card'>('crisp_canvas');
@@ -40,9 +50,20 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
   const [liveDimsLabel, setLiveDimsLabel] = useState<string>('80 × 120 มม.');
 
   const selectedPaper = useMemo(
-    () => RECEIPT_PAPER_OPTIONS.find((o) => o.id === paperOptionId) || RECEIPT_PAPER_OPTIONS[1],
-    [paperOptionId]
+    () => paperOptionId === 'custom'
+      ? { id: 'custom', label: 'กำหนดเอง', widthMm: Math.max(20, Math.min(120, customWidthMm)), heightMm: Math.max(15, Math.min(300, customHeightMm)), mode: (customHeightMode === 'auto' ? 'continuous' : 'label') as 'continuous' | 'label' }
+      : RECEIPT_PAPER_OPTIONS.find((o) => o.id === paperOptionId) || RECEIPT_PAPER_OPTIONS[1],
+    [paperOptionId, customWidthMm, customHeightMm, customHeightMode]
   );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sc360_receipt_paper_id_v1', paperOptionId);
+      localStorage.setItem('sc360_receipt_custom_width_v1', String(customWidthMm));
+      localStorage.setItem('sc360_receipt_custom_height_v1', String(customHeightMm));
+      localStorage.setItem('sc360_receipt_custom_height_mode_v1', customHeightMode);
+    } catch { /* storage may be unavailable in private browsing */ }
+  }, [paperOptionId, customWidthMm, customHeightMm, customHeightMode]);
 
   const receiptProfileOverride = useMemo<Partial<ThermalPrinterProfile>>(
     () => ({
@@ -79,6 +100,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
       const mergedProfile: ThermalPrinterProfile = {
         ...DEFAULT_PRINTER_PROFILES[0],
         ...receiptProfileOverride,
+        maxSupportedWidthMm: Math.max(110, selectedPaper.widthMm),
       };
       const raw = renderReceiptCanvas(transaction, mergedProfile);
       const composed = composeCanvasForThermalProfile(raw, mergedProfile, 16);
@@ -100,6 +122,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
     const mergedProfile: ThermalPrinterProfile = {
       ...DEFAULT_PRINTER_PROFILES[0],
       ...receiptProfileOverride,
+      maxSupportedWidthMm: Math.max(110, selectedPaper.widthMm),
     };
     const raw = renderReceiptCanvas(transaction, mergedProfile);
     return composeCanvasForThermalProfile(raw, mergedProfile, 16);
@@ -187,7 +210,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
               <span>ปรับขนาดกระดาษ & สัดส่วนใบเสร็จ</span>
               <span className="font-mono text-emerald-600 dark:text-emerald-400">{liveDimsLabel}</span>
             </div>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-1">
               {RECEIPT_PAPER_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -202,7 +225,26 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
                   {opt.label}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setPaperOptionId('custom')}
+                className={`min-h-[32px] rounded-lg border px-2 text-[11px] font-bold transition-colors ${paperOptionId === 'custom' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-[#141C2F] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'}`}
+              >กำหนดเอง</button>
             </div>
+            {paperOptionId === 'custom' && (
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-emerald-500/20 p-2">
+                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">กว้าง (มม.)
+                  <input type="number" min="20" max="120" value={customWidthMm} onChange={(e) => setCustomWidthMm(Math.max(20, Math.min(120, Number(e.target.value) || 20)))} className="mt-1 w-full rounded-lg border bg-white dark:bg-slate-900 px-2 py-2 text-sm" />
+                </label>
+                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">สูง (มม.)
+                  <input type="number" min="15" max="300" value={customHeightMm} onChange={(e) => setCustomHeightMm(Math.max(15, Math.min(300, Number(e.target.value) || 15)))} disabled={customHeightMode === 'auto'} className="mt-1 w-full rounded-lg border bg-white dark:bg-slate-900 px-2 py-2 text-sm disabled:opacity-50" />
+                </label>
+                <div className="col-span-2 grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setCustomHeightMode('auto')} className={`rounded-lg px-2 py-2 text-[11px] font-bold border ${customHeightMode === 'auto' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900'}`}>ความยาวไหลตามเนื้อหา</button>
+                  <button type="button" onClick={() => setCustomHeightMode('fixed')} className={`rounded-lg px-2 py-2 text-[11px] font-bold border ${customHeightMode === 'fixed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900'}`}>ล็อกความสูงคงที่</button>
+                </div>
+              </div>
+            )}
             <div className="flex items-center gap-3">
               <div className="flex-1">
                 <div className="flex justify-between text-[10px] font-bold text-slate-500 mb-0.5">
@@ -219,7 +261,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ transaction, onClose
                   className="w-full accent-emerald-600"
                 />
               </div>
-              {selectedPaper.mode === 'label' && (
+              {(selectedPaper.mode === 'label' || selectedPaper.id === 'custom') && (
                 <button
                   type="button"
                   onClick={() =>
