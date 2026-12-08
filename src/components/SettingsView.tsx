@@ -33,9 +33,9 @@ import {
 } from '../utils/exportUtils';
 import { triggerHaptic } from '../utils/haptics';
 import { formatPromptPayDisplay, validatePromptPayTarget } from '../utils/promptPay';
-import { playCalcSound } from '../utils/soundEffects';
+import { getKeypadVolume, playCalcSound, setKeypadVolume } from '../utils/soundEffects';
 import { validateBackupPayload } from '../utils/storage';
-import { speakThaiText } from '../utils/voiceAnnouncement';
+import { getVoiceVolume, setVoiceVolume, speakThaiText } from '../utils/voiceAnnouncement';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -59,6 +59,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [defaultVat, setDefaultVat] = useState<boolean>(settings.defaultVatEnabled);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [voiceVolume, setVoiceVolumeState] = useState<number>(() => getVoiceVolume());
+  const [keypadVolume, setKeypadVolumeState] = useState<number>(() => getKeypadVolume());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -586,8 +588,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => void speakThaiText('รับชำระเงิน จำนวน 100 บาท เรียบร้อยแล้ว ขอบคุณครับ', true)}
-                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                onClick={() => void speakThaiText('รับชำระเงิน จำนวน 100 บาท เรียบร้อยแล้ว ขอบคุณครับ', settings.voiceEnabled)}
+                disabled={!settings.voiceEnabled || voiceVolume === 0}
+                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
               >
                 ทดสอบเสียงประกาศ
               </button>
@@ -606,6 +609,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {settings.voiceEnabled ? 'เปิดอยู่' : 'ปิดอยู่'}
           </button>
         </div>
+        <div className={`rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 ${!settings.voiceEnabled ? 'opacity-45' : ''}`}>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="sc360-voice-volume" className="text-xs font-semibold text-slate-700 dark:text-slate-300">ระดับเสียงประกาศ</label>
+            <span className="text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{voiceVolume}%</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="ลดเสียงประกาศ" disabled={!settings.voiceEnabled || voiceVolume === 0} onClick={() => { const v=Math.max(0,voiceVolume-5);setVoiceVolumeState(v);setVoiceVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">−</button>
+            <input id="sc360-voice-volume" type="range" min="0" max="100" step="1" value={voiceVolume} disabled={!settings.voiceEnabled} onChange={(e) => { const v=Number(e.target.value);setVoiceVolumeState(v);setVoiceVolume(v); }} className="min-w-0 flex-1 accent-emerald-500 disabled:cursor-not-allowed" />
+            <button type="button" aria-label="เพิ่มเสียงประกาศ" disabled={!settings.voiceEnabled || voiceVolume === 100} onClick={() => { const v=Math.min(100,voiceVolume+5);setVoiceVolumeState(v);setVoiceVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">+</button>
+          </div>
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">เสียงบี๊บยืนยันรับเงินจะใช้ระดับเสียงชุดนี้ และปิดพร้อมสวิตช์เสียงประกาศ</p>
+        </div>
 
         {/* Calculator Button Sound Setting (BUG 14) */}
         <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -620,8 +635,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => playCalcSound('equals', true)}
-                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                onClick={() => playCalcSound('equals', settings.calcSoundEnabled)}
+                disabled={!settings.calcSoundEnabled || keypadVolume === 0}
+                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
               >
                 ทดสอบเสียงปุ่มกด
               </button>
@@ -639,6 +655,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           >
             {settings.calcSoundEnabled ? 'เปิดอยู่' : 'ปิดอยู่'}
           </button>
+        </div>
+        <div className={`rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 ${!settings.calcSoundEnabled ? 'opacity-45' : ''}`}>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="sc360-keypad-volume" className="text-xs font-semibold text-slate-700 dark:text-slate-300">ระดับเสียงปุ่มเครื่องคิดเลข</label>
+            <span className="text-xs font-bold tabular-nums text-blue-600 dark:text-blue-400">{keypadVolume}%</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="ลดเสียงปุ่มเครื่องคิดเลข" disabled={!settings.calcSoundEnabled || keypadVolume === 0} onClick={() => { const v=Math.max(0,keypadVolume-5);setKeypadVolumeState(v);setKeypadVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">−</button>
+            <input id="sc360-keypad-volume" type="range" min="0" max="100" step="1" value={keypadVolume} disabled={!settings.calcSoundEnabled} onChange={(e) => { const v=Number(e.target.value);setKeypadVolumeState(v);setKeypadVolume(v); }} className="min-w-0 flex-1 accent-blue-500 disabled:cursor-not-allowed" />
+            <button type="button" aria-label="เพิ่มเสียงปุ่มเครื่องคิดเลข" disabled={!settings.calcSoundEnabled || keypadVolume === 100} onClick={() => { const v=Math.min(100,keypadVolume+5);setKeypadVolumeState(v);setKeypadVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">+</button>
+          </div>
         </div>
 
         {/* Haptic Feedback Setting (BUG 05) */}
