@@ -98,15 +98,15 @@ export default function App() {
     return () => window.removeEventListener('sc360:export-toast', onExportToast);
   }, []);
 
-  // Keep Android system status bar visible above the app content.
-  // This preserves the phone clock, signal and battery indicators in both themes.
+  // Android edge-to-edge: keep system indicators visible while the WebView
+  // draws behind transparent system bars. CSS safe-area insets protect controls.
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const isDark = settings.theme === 'dark';
     void StatusBar.show();
-    void StatusBar.setOverlaysWebView({ overlay: false });
+    void StatusBar.setOverlaysWebView({ overlay: true });
     void StatusBar.setStyle({ style: isDark ? Style.Light : Style.Dark });
-    void StatusBar.setBackgroundColor({ color: isDark ? '#0B1120' : '#F4F6FA' });
+    void StatusBar.setBackgroundColor({ color: '#00000000' });
   }, [settings.theme]);
 
   // Sync Dark / Light theme class and <meta name="theme-color">
