@@ -338,6 +338,10 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   </span>
                 </div>
               </div>
+              <div className="flex items-center justify-between border-t border-emerald-500/15 pt-1.5 text-sm sm:text-base">
+                <span className="font-bold text-slate-500 dark:text-slate-300">รับชำระเงิน</span>
+                <span className="font-extrabold tabular-nums text-slate-800 dark:text-white">฿0.00</span>
+              </div>
               {(settings.showDiscountControl || settings.showVatControl) && (
                 <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-emerald-500/20 pt-2">
                   {settings.showDiscountControl && (
