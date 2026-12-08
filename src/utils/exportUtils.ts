@@ -256,6 +256,7 @@ export async function renderPromptPayCardCanvas(options: {
   amount: number;
   promptPayNumber: string;
   shopName: string;
+  accountName?: string;
   transactionRefNo?: string;
   timestampText?: string;
 }): Promise<HTMLCanvasElement> {
@@ -284,6 +285,11 @@ export async function renderPromptPayCardCanvas(options: {
   ctx.fillStyle = '#BAE6FD';
   ctx.font = '500 22px "Noto Sans Thai", sans-serif';
   ctx.fillText(options.shopName || 'SMART CASHIER 360', width / 2, 106);
+  if (options.accountName?.trim()) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '600 19px "Noto Sans Thai", sans-serif';
+    ctx.fillText(`ชื่อบัญชีรับเงิน: ${options.accountName.trim()}`, width / 2, 132);
+  }
 
   // Generate QR code canvas
   const qrCanvas = document.createElement('canvas');
