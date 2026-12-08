@@ -236,7 +236,7 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
           type="button"
           onClick={() => selectOrderType('GM')}
           aria-pressed={orderType === 'GM'}
-          className={`min-h-[56px] rounded-2xl border px-3 py-3 flex items-center justify-center gap-2 font-black transition-colors ${
+          className={`min-h-[72px] rounded-2xl border px-3 py-2 flex items-center justify-center gap-2 font-black transition-colors ${
             orderType === 'GM'
               ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
               : 'bg-white dark:bg-[#141C2F] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
