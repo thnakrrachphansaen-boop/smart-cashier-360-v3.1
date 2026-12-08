@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   marqueeSpeed: 20,
   marqueeDirection: 'left',
   marqueeLoop: true,
+  marqueeBlink: false,
 };
 
 function openDatabase(): Promise<IDBDatabase | null> {
@@ -130,9 +131,10 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
     marqueeFontSize: Number.isFinite(raw?.marqueeFontSize) ? Math.min(32, Math.max(10, Number(raw?.marqueeFontSize))) : DEFAULT_SETTINGS.marqueeFontSize,
     marqueeTextColor: typeof raw?.marqueeTextColor === 'string' ? raw.marqueeTextColor : DEFAULT_SETTINGS.marqueeTextColor,
     marqueeBackgroundColor: typeof raw?.marqueeBackgroundColor === 'string' ? raw.marqueeBackgroundColor : DEFAULT_SETTINGS.marqueeBackgroundColor,
-    marqueeSpeed: Number.isFinite(raw?.marqueeSpeed) ? Math.min(60, Math.max(5, Number(raw?.marqueeSpeed))) : DEFAULT_SETTINGS.marqueeSpeed,
+    marqueeSpeed: Number.isFinite(raw?.marqueeSpeed) ? Math.min(120, Math.max(5, Number(raw?.marqueeSpeed))) : DEFAULT_SETTINGS.marqueeSpeed,
     marqueeDirection: raw?.marqueeDirection === 'right' || raw?.marqueeDirection === 'up' || raw?.marqueeDirection === 'down' ? raw.marqueeDirection : 'left',
     marqueeLoop: raw?.marqueeLoop !== false,
+    marqueeBlink: raw?.marqueeBlink === true,
   };
 }
 
