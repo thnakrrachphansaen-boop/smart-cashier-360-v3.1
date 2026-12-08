@@ -600,61 +600,69 @@
 }
 
 
+/* Customer marquee: clipped, responsive and direction-aware. */
+.sc360-marquee {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin-top: 0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.sc360-marquee > span {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  will-change: transform;
+}
+.sc360-marquee-left > span { animation-name: sc360-marquee-left; animation-timing-function: linear; }
+.sc360-marquee-right > span { animation-name: sc360-marquee-right; animation-timing-function: linear; }
+.sc360-marquee-up, .sc360-marquee-down { height: 42px; justify-content: center; }
+.sc360-marquee-up > span { animation-name: sc360-marquee-up; animation-timing-function: linear; }
+.sc360-marquee-down > span { animation-name: sc360-marquee-down; animation-timing-function: linear; }
+.sc360-marquee-loop > span { animation-iteration-count: infinite; }
+.sc360-marquee-once > span { animation-iteration-count: 1; animation-fill-mode: forwards; }
+.sc360-marquee-left > span, .sc360-marquee-right > span { animation-duration: 20s; }
+.sc360-marquee-up > span, .sc360-marquee-down > span { animation-duration: 20s; }
+@keyframes sc360-marquee-left { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+@keyframes sc360-marquee-right { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes sc360-marquee-up { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
+@keyframes sc360-marquee-down { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sc360-marquee > span { animation: none !important; transform: none !important; }
+}
+
+
 /* Final mobile and landscape calculator fit safeguards */
-.calculator-keypad {
-  grid-template-rows: repeat(5, minmax(44px, 1fr));
-  grid-auto-rows: minmax(44px, auto);
-  min-height: 0;
-}
-.calculator-keypad > button {
-  height: auto;
-  min-height: 44px;
-  max-height: none;
-}
-.calculator-keypad > button.row-span-2 {
-  height: auto;
-  min-height: 92px;
-  max-height: none;
-}
+.calculator-keypad { grid-template-rows: repeat(5, minmax(44px, 1fr)); grid-auto-rows: minmax(44px, auto); min-height: 0; }
+.calculator-keypad > button { height: auto; min-height: 44px; max-height: none; }
+.calculator-keypad > button.row-span-2 { height: auto; min-height: 92px; max-height: none; }
 @media (orientation: portrait) {
-  .calculator-keypad {
-    grid-template-rows: repeat(5, minmax(48px, auto));
-    grid-auto-rows: minmax(48px, auto);
-  }
+  .calculator-keypad { grid-template-rows: repeat(5, minmax(48px, auto)); grid-auto-rows: minmax(48px, auto); }
   .calculator-keypad > button { min-height: 48px; }
   .calculator-keypad > button.row-span-2 { min-height: 100px; }
 }
 @media (orientation: landscape) and (max-height: 600px) {
   .calculator-workspace-layout { align-items: start; }
-  .calculator-left-column,
-  .calculator-right-column { min-height: 0; }
-  .calculator-keypad {
-    grid-template-rows: repeat(5, minmax(38px, 1fr));
-    grid-auto-rows: minmax(38px, auto);
-    gap: 0.35rem;
-  }
+  .calculator-left-column, .calculator-right-column { min-height: 0; }
+  .calculator-keypad { grid-template-rows: repeat(5, minmax(38px, 1fr)); grid-auto-rows: minmax(38px, auto); gap: 0.35rem; }
   .calculator-keypad > button { min-height: 38px; }
   .calculator-keypad > button.row-span-2 { min-height: 78px; }
 }
 
-
-/* Grab quick-print: reorder the existing sections without changing handlers or data flow.
-   1) live label preview, 2) order number entry, 3) GF/GM selector */
-.grab-quickprint-layout {
-  display: grid !important;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: start;
-}
-.grab-quickprint-entry-column,
-.grab-quickprint-preview-column {
-  display: contents;
-}
-.grab-quickprint-preview-card,
-.grab-quickprint-order-entry,
-.grab-quickprint-type-switcher {
-  grid-column: 1 / -1 !important;
-  width: 100%;
-  min-width: 0;
+/* Grab quick-print: 1) preview, 2) order entry, 3) GF/GM selector */
+.grab-quickprint-layout { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+.grab-quickprint-entry-column, .grab-quickprint-preview-column { display: contents; }
+.grab-quickprint-preview-card, .grab-quickprint-order-entry, .grab-quickprint-type-switcher {
+  grid-column: 1 / -1 !important; width: 100%; min-width: 0;
 }
 .grab-quickprint-preview-card { grid-row: 1; }
 .grab-quickprint-order-entry { grid-row: 2; }
