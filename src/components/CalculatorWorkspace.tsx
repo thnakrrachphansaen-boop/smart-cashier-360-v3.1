@@ -338,10 +338,6 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="flex items-center justify-between border-t border-emerald-500/15 pt-1.5 text-sm sm:text-base">
-                <span className="font-bold text-slate-500 dark:text-slate-300">รับชำระเงิน</span>
-                <span className="font-extrabold tabular-nums text-slate-800 dark:text-white">฿0.00</span>
-              </div>
               {(settings.showDiscountControl || settings.showVatControl) && (
                 <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-emerald-500/20 pt-2">
                   {settings.showDiscountControl && (
@@ -698,7 +694,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             type="button"
             data-haptic="action"
             onClick={() => handleStartPayment(selectedMethod)}
-            className="calculator-payment-cta mt-2 sm:mt-3 shrink-0 flex min-h-[54px] sm:min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-4 text-lg sm:text-xl font-black text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 active:scale-[0.98] transition-all"
+            className="calculator-payment-cta mt-2 sm:mt-3 shrink-0 flex min-h-[48px] sm:min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 active:scale-[0.99] transition-all"
           >
             <span>รับชำระเงิน</span>
             <span className="calculator-payment-amount font-mono tabular-nums text-xl sm:text-2xl">
