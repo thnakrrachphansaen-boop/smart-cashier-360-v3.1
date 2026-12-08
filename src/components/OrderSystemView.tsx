@@ -121,36 +121,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
 
         </div>
 
-        {/* Clean 5-Section Menu Grid */}
-        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] p-1">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const active = subTab === t.id;
-            const isQuick = t.id === 'quick_print';
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  setChildOverlayOpen(false);
-                  setSubTab(t.id);
-                }}
-                className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-colors whitespace-nowrap ${
-                  active
-                    ? isQuick
-                      ? 'bg-[#065F46] text-white shadow-sm'
-                      : 'bg-white dark:bg-[#141C2F] text-[#065F46] dark:text-emerald-400 shadow-sm'
-                    : isQuick
-                    ? 'text-[#065F46] dark:text-emerald-400 bg-emerald-500/10'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
+
 
 
       </div>
@@ -230,6 +201,36 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
         />
       )}
 
+
+      {/* Main order navigation moved to the bottom for easier access.
+          GF/GM quick-print selector is now the first control under the header. */}
+      <nav aria-label="เมนูออเดอร์" className="order-system-bottom-nav mt-4 sticky bottom-0 z-10 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md p-1.5 shadow-lg">
+        <div className="grid grid-cols-4 gap-1">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const active = subTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  setChildOverlayOpen(false);
+                  setSubTab(t.id);
+                }}
+                className={`min-h-[46px] min-w-0 flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[10px] sm:text-xs font-extrabold transition-colors ${
+                  active
+                    ? 'bg-[#065F46] text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="leading-tight text-center">{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* ตั้งค่าและเครื่องมือรองอยู่ล่างสุด เพื่อให้เข้าถึงการพิมพ์ด่วนก่อน */}
       <div className="mt-5 border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
