@@ -1062,3 +1062,11 @@ html { font-size: 16px !important; }
     white-space: nowrap;
   }
 }
+
+
+/* History view: full viewport with a dedicated scroll area and safe-area-aware detail sheet. */
+.history-shell { width: 100%; height: 100dvh; min-height: 100dvh; max-height: 100dvh; overflow: hidden; }
+.history-shell > .content-scroll-under-bar { flex: 1 1 0%; min-height: 0; height: 0; max-height: none; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-top: max(0.5rem, env(safe-area-inset-top, 0px)); padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+.history-shell [role="dialog"] { box-sizing: border-box; padding-top: max(0.5rem, env(safe-area-inset-top, 0px)); padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); }
+.history-shell [role="dialog"] > div { min-height: 0; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 8px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (orientation: landscape) { .history-shell > .content-scroll-under-bar { padding-top: 0.5rem; padding-bottom: 0.75rem !important; } .history-shell [role="dialog"] { padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)); } }
