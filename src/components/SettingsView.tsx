@@ -319,7 +319,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <span>ข้อความ</span>
           <input value={settings.marqueeText} onChange={(e) => void onSaveSettings({ ...settings, marqueeText: e.target.value })} maxLength={180} className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3 text-sm" placeholder="เช่น ยินดีต้อนรับ ขอบคุณที่ใช้บริการ" />
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
           <label className="space-y-1 text-xs font-semibold">
             <span className="flex items-center justify-between"><span>ขนาดตัวอักษร</span><strong>{settings.marqueeFontSize}px</strong></span>
             <input type="range" min="10" max="96" step="1" value={Math.min(96, Math.max(10, settings.marqueeFontSize))} onChange={(e) => void onSaveSettings({ ...settings, marqueeFontSize: Number(e.target.value) })} className="w-full accent-emerald-500" />
@@ -447,7 +447,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         {/* Keep shop and recipient identity side-by-side, with clear hierarchy and no overlapping fields. */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="min-w-0 rounded-xl border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/70 dark:bg-emerald-950/20 p-3">
+          <div className="min-w-0 w-full rounded-xl border-2 border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/70 dark:bg-emerald-950/20 p-4">
             <label htmlFor="settings-shop-name" className="mb-2 block text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
               ชื่อร้านค้า
             </label>
@@ -462,7 +462,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <p className="mt-1.5 text-[11px] font-medium text-emerald-800/80 dark:text-emerald-300/80">ชื่อร้านที่แสดงบนใบเสร็จและ QR</p>
           </div>
 
-          <div className="min-w-0 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/70 dark:bg-blue-950/20 p-3">
+          <div className="min-w-0 w-full rounded-xl border-2 border-blue-200 dark:border-blue-900/70 bg-blue-50/70 dark:bg-blue-950/20 p-4">
             <label htmlFor="settings-promptpay-account-name" className="mb-2 block text-sm font-extrabold text-blue-900 dark:text-blue-200">
               ชื่อผู้รับเงิน / เจ้าของบัญชี
             </label>
