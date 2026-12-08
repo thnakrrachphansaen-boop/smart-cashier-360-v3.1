@@ -47,6 +47,7 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [exportToast, setExportToast] = useState<string>('');
 
   // Active Calculator Bill State
   const [items, setItems] = useState<BillItem[]>([]);
@@ -86,6 +87,17 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const onExportToast = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      if (!detail?.message) return;
+      setExportToast(detail.message);
+      window.setTimeout(() => setExportToast(''), 3500);
+    };
+    window.addEventListener('sc360:export-toast', onExportToast);
+    return () => window.removeEventListener('sc360:export-toast', onExportToast);
+  }, []);
+
   // Keep Android system status bar visible above the app content.
   // This preserves the phone clock, signal and battery indicators in both themes.
   useEffect(() => {
@@ -110,6 +122,22 @@ export default function App() {
       metaTheme.setAttribute('content', settings.theme === 'dark' ? '#0B1120' : '#F4F6FA');
     }
   }, [settings.theme]);
+
+  // Apply persistent UI scale and layout density to the entire app.
+  // Safe-area insets remain independent of these values.
+  useEffect(() => {
+    const root = document.documentElement;
+    const scale = settings.uiScale ?? 1;
+    const density = settings.layoutDensity ?? 'normal';
+    const densityValues = {
+      compact: { padding: '0.75rem', gap: '0.5rem' },
+      normal: { padding: '1rem', gap: '0.75rem' },
+      spacious: { padding: '1.25rem', gap: '1rem' },
+    } as const;
+    root.style.setProperty('--ui-scale', String(scale));
+    root.style.setProperty('--layout-padding', densityValues[density].padding);
+    root.style.setProperty('--layout-gap', densityValues[density].gap);
+  }, [settings.uiScale, settings.layoutDensity]);
 
   // Sync haptic, voice, and calculator sound preferences
   useEffect(() => {
@@ -340,11 +368,16 @@ export default function App() {
   ];
 
   return (
-    <div className="h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
+    <div className="app-shell w-full flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
       <OfflineBanner />
+      {exportToast && (
+        <div role="status" aria-live="polite" className="fixed top-3 left-1/2 z-[100] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2 text-center text-xs font-bold text-white shadow-xl">
+          {exportToast}
+        </div>
+      )}
 
       {/* Desktop/Landscape Navigation Bar only (Mobile portrait top bar removed cleanly) */}
-      <header className="hidden md:block landscape:block shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-[#0B1120]/90 backdrop-blur-md pt-safe">
+      <header className="top-overlay-bar hidden md:block landscape:block shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-[#0B1120]/90 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-3 sm:px-6 flex items-center justify-between gap-4 sm:gap-8 h-11 sm:h-12">
           <nav aria-label="เมนูหลัก" className="flex items-center gap-4 lg:gap-6 overflow-x-auto">
             {navItems.map((item) => (
@@ -388,9 +421,11 @@ export default function App() {
 
       {/* Main Content */}
       <main
-        className={`flex-1 min-h-0 mx-auto w-full max-w-6xl ${
+        className={`content-scroll-under-bar flex-1 min-h-0 mx-auto w-full max-w-6xl ${
           activeTab === 'calculator'
             ? 'px-2 sm:px-6 pt-2 sm:py-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-4 landscape:pb-2 overflow-y-auto custom-scrollbar flex flex-col'
+            : activeTab === 'order_system'
+            ? 'px-3.5 sm:px-6 pt-3 pt-safe pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-8 landscape:pb-4 overflow-y-auto custom-scrollbar'
             : 'px-3.5 sm:px-6 pt-3 pt-safe pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8 landscape:pb-4 overflow-y-auto custom-scrollbar'
         }`}
       >
@@ -416,6 +451,7 @@ export default function App() {
                 onSelectMethodAndPay={handleSelectMethodAndPay}
                 resetCounter={resetCounter}
                 calcSoundEnabled={settings.calcSoundEnabled}
+                settings={settings}
                 theme={settings.theme}
                 onToggleTheme={handleToggleTheme}
               />
@@ -426,6 +462,7 @@ export default function App() {
                 transactions={transactions}
                 onOpenReceipt={(tx) => setActiveReceipt(tx)}
                 onDeleteTransaction={handleDeleteTransaction}
+                onUpdateTransaction={handleUpdateTransaction}
               />
             )}
 
@@ -473,7 +510,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Thumb Navigation (< 10% viewport height) */}
       <nav
         aria-label="แถบนำทางมือถือ"
-        className="md:hidden landscape:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
+        className="md:hidden landscape:hidden fixed bottom-0 left-0 right-0 z-20 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
       >
         <div className="grid grid-cols-6 h-[54px] items-center">
           {navItems.map((item) => {

@@ -1,25 +1,32 @@
 import React, { useMemo, useState } from 'react';
 import { Banknote, QrCode, Receipt, Search, Trash2, Wallet, X } from 'lucide-react';
 import { PaymentMethod, TransactionRecord } from '../types/cashier';
-import { formatTHB } from '../utils/calculatorEngine';
+import { calculateBillSummary, calculateChangeBreakdown, formatTHB } from '../utils/calculatorEngine';
 import { formatPaymentMethodThai, formatThaiDateTime } from '../utils/exportUtils';
 
 interface HistoryViewProps {
   transactions: TransactionRecord[];
   onOpenReceipt: (tx: TransactionRecord) => void;
   onDeleteTransaction: (id: string) => Promise<void>;
+  onUpdateTransaction: (tx: TransactionRecord) => Promise<void>;
 }
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   transactions,
   onOpenReceipt,
   onDeleteTransaction,
+  onUpdateTransaction,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [methodFilter, setMethodFilter] = useState<'all' | PaymentMethod>('all');
   const [dateFilter, setDateFilter] = useState<string>('');
   const [selectedTx, setSelectedTx] = useState<TransactionRecord | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [editSubtotal, setEditSubtotal] = useState('');
+  const [editDiscount, setEditDiscount] = useState('');
+  const [editVat, setEditVat] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const filtered = useMemo(() => {
     return transactions.filter((tx) => {
@@ -198,6 +205,47 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               </button>
             </div>
 
+            {editMode && (
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-3">
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-100">แก้ไขยอดรายการย้อนหลัง #{selectedTx.receiptNo}</p>
+                <label className="block space-y-1 text-xs font-semibold"><span>ยอดก่อนส่วนลด (บาท)</span><input type="number" min="0" step="0.01" value={editSubtotal} onChange={(e) => setEditSubtotal(e.target.value)} className="w-full min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 text-base" /></label>
+                <label className="block space-y-1 text-xs font-semibold"><span>ส่วนลด ({selectedTx.discountType === 'percent' ? '%' : 'บาท'})</span><input type="number" min="0" step="0.01" value={editDiscount} onChange={(e) => setEditDiscount(e.target.value)} className="w-full min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 text-base" /></label>
+                <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={editVat} onChange={(e) => setEditVat(e.target.checked)} />คิด VAT 7%</label>
+                <p className="text-[11px] text-slate-500">ระบบจะคำนวณส่วนลด VAT ยอดสุทธิ และเงินทอนใหม่ โดยเก็บเลขที่ใบเสร็จเดิม</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" disabled={savingEdit} onClick={() => setEditMode(false)} className="min-h-[42px] rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">ยกเลิก</button>
+                  <button type="button" disabled={savingEdit} onClick={async () => {
+                    const subtotal = Number(editSubtotal);
+                    const discount = Number(editDiscount);
+                    if (!Number.isFinite(subtotal) || subtotal < 0 || !Number.isFinite(discount) || discount < 0) {
+                      window.alert('กรุณาตรวจสอบยอดเงินและส่วนลด');
+                      return;
+                    }
+                    const summary = calculateBillSummary(subtotal, selectedTx.discountType, discount, editVat);
+                    const nextTx: TransactionRecord = {
+                      ...selectedTx,
+                      subtotalBeforeDiscount: summary.subtotalBeforeDiscount,
+                      discountValue: discount,
+                      discountAmount: summary.discountAmount,
+                      vatEnabled: editVat,
+                      vatAmount: summary.vatAmount,
+                      netTotal: summary.netTotal,
+                      changeAmount: Math.max(0, Math.round((selectedTx.totalReceived - summary.netTotal) * 100) / 100),
+                      changeBreakdown: calculateChangeBreakdown(Math.max(0, selectedTx.totalReceived - summary.netTotal)),
+                      updatedAt: new Date().toISOString(),
+                    };
+                    if (!window.confirm('ยืนยันบันทึกการแก้ไขรายการนี้หรือไม่?')) return;
+                    setSavingEdit(true);
+                    try {
+                      await onUpdateTransaction(nextTx);
+                      setSelectedTx(nextTx);
+                      setEditMode(false);
+                    } finally { setSavingEdit(false); }
+                  }} className="min-h-[42px] rounded-lg bg-emerald-600 text-white text-xs font-bold">{savingEdit ? 'กำลังบันทึก…' : 'ยืนยันบันทึก'}</button>
+                </div>
+              </div>
+            )}
+
             <div className="rounded-2xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-sm tabular-nums">
               {selectedTx.items.length > 0 && (
                 <div className="pb-2 border-b border-slate-200 dark:border-slate-800 space-y-1">
@@ -274,7 +322,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditSubtotal(String(selectedTx.subtotalBeforeDiscount));
+                    setEditDiscount(String(selectedTx.discountValue));
+                    setEditVat(selectedTx.vatEnabled);
+                    setEditMode((v) => !v);
+                  }}
+                  className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-blue-500/30 px-3 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-500/10"
+                >
+                  แก้ไขยอด
+                </button>
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteId(selectedTx.id)}

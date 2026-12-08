@@ -3,6 +3,9 @@
 
 @layer base {
   :root {
+    --ui-scale: 1;
+    --layout-padding: 1rem;
+    --layout-gap: 0.75rem;
     --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", "Noto Sans Thai", ui-monospace, monospace;
   }
@@ -18,6 +21,7 @@
   }
 
   html {
+    font-size: calc(16px * var(--ui-scale, 1));
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -68,4 +72,570 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* =========================================================
+   Global UI scale and layout density
+   Safe-area variables/utilities are intentionally not scaled.
+   ========================================================= */
+
+/* Scale icons with the selected UI size while preserving their layout box. */
+.app-shell button svg,
+.app-shell [role="button"] svg {
+  transform: scale(var(--ui-scale, 1));
+  transform-origin: center;
+}
+
+/* Apply density to common card surfaces across all app sections. */
+.app-shell div[class*="rounded-"][class~="p-4"],
+.app-shell div[class*="rounded-"][class~="p-5"],
+.app-shell section[class*="rounded-"][class~="p-4"],
+.app-shell section[class*="rounded-"][class~="p-5"] {
+  padding: var(--layout-padding) !important;
+}
+
+/* Normalize common grid/flex gaps using the selected density. */
+.app-shell [class~="gap-2"],
+.app-shell [class~="gap-2.5"],
+.app-shell [class~="gap-3"],
+.app-shell [class~="gap-4"] {
+  gap: var(--layout-gap) !important;
+}
+
+/* Compact/normal/spacious vertical stacks (Tailwind space-y utilities). */
+.app-shell [class~="space-y-2"] > :not(:last-child),
+.app-shell [class~="space-y-3"] > :not(:last-child),
+.app-shell [class~="space-y-4"] > :not(:last-child) {
+  margin-block-end: var(--layout-gap) !important;
+}
+
+/* CI validation checkpoint: UI scale and density settings */
+
+ 
+/* Global overlay contract: dialogs and full-screen sheets always sit above mobile navigation. */
+#root [role="dialog"],
+#root [class*="fixed"][class*="inset-0"] {
+  z-index: 60 !important;
+}
+
+/* Keep the last controls/content rows clear of the card edge and Android gesture area. */
+#root [class*="fixed"][class*="inset-0"] > div:last-child,
+#root [role="dialog"] > div:last-child {
+  padding-block-end: max(16px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   SMART CASHIER 360 — responsive orientation + safe-area
+   Portrait keeps finger-friendly keys; landscape uses compact,
+   non-compressing rows and scrolls the calculator column if needed.
+   ========================================================= */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  body {
+    overflow: hidden;
+  }
+}
+
+.app-shell {
+  min-height: 100dvh;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+}
+
+.top-overlay-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline-start: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.5rem, env(safe-area-inset-right, 0px));
+}
+
+.content-scroll-under-bar {
+  min-height: 0;
+  box-sizing: border-box;
+  padding-inline-start: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.5rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.calculator-workspace-layout {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.calculator-left-column,
+.calculator-right-column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.calculator-keypad {
+  min-width: 0;
+}
+
+.calculator-keypad > button {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding-block: 0.25rem;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .calculator-workspace-layout {
+    display: grid !important;
+    grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.15fr);
+    align-items: stretch;
+    gap: clamp(0.5rem, 1.2vw, 1rem);
+    min-height: 100%;
+    height: 100%;
+  }
+
+  .calculator-left-column {
+    grid-column: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .calculator-right-column {
+    grid-column: 2;
+    min-height: 0;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .calculator-right-column > section {
+    flex: 1 0 auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .calculator-keypad {
+    flex: 1 0 auto;
+    grid-template-rows: repeat(5, minmax(clamp(36px, 7.5vh, 52px), 1fr));
+    gap: clamp(0.3rem, 0.8vh, 0.55rem);
+    min-height: calc(5 * clamp(36px, 7.5vh, 52px) + 4 * clamp(0.3rem, 0.8vh, 0.55rem));
+  }
+
+  .calculator-keypad > button {
+    min-height: clamp(36px, 7.5vh, 52px);
+    line-height: 1.1;
+    padding-block: 0.15rem;
+    font-size: clamp(0.95rem, 2.8vh, 2.1rem);
+  }
+
+  .calculator-keypad > button[data-haptic="operator"] {
+    font-size: clamp(0.9rem, 2.5vh, 1.25rem);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 759px) {
+  .calculator-workspace-layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    grid-column: auto;
+  }
+}
+
+@media (orientation: portrait) {
+  .calculator-workspace-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .calculator-keypad {
+    grid-template-rows: repeat(5, minmax(54px, 1fr));
+  }
+
+  .calculator-keypad > button {
+    min-height: 54px;
+    line-height: 1.1;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .calculator-workspace-layout {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .calculator-left-column {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-right-column {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+/* SMART CASHIER 360 responsive cashier layout safeguards */
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.app-shell {
+  min-height: 100dvh;
+  height: auto;
+  overflow: visible;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.content-scroll-under-bar {
+  min-height: 0;
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.calculator-workspace-layout,
+.calculator-left-column,
+.calculator-right-column {
+  min-width: 0;
+}
+
+.calculator-keypad {
+  grid-auto-rows: minmax(52px, auto);
+}
+
+.calculator-keypad > button {
+  height: 52px;
+  min-height: 52px;
+  max-height: 52px;
+}
+
+.calculator-keypad > button.row-span-2 {
+  height: 108px;
+  max-height: 108px;
+}
+
+@media (orientation: portrait) {
+  .app-shell,
+  .content-scroll-under-bar {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: visible !important;
+  }
+  .content-scroll-under-bar {
+    flex: 0 0 auto;
+  }
+
+  .calculator-workspace-layout {
+    height: auto;
+    min-height: 0;
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-right-column {
+    height: auto;
+    overflow: visible;
+  }
+
+  .calculator-right-column > section {
+    min-height: 0;
+  }
+
+  .calculator-keypad {
+    flex: none;
+    grid-template-rows: repeat(5, 52px);
+    grid-auto-rows: 52px;
+    gap: 0.5rem;
+  }
+
+  .calculator-keypad > button {
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+  }
+
+  .calculator-keypad > button.row-span-2 {
+    height: 108px;
+    max-height: 108px;
+  }
+}
+
+@media (orientation: landscape) {
+  .calculator-workspace-layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    height: auto;
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-keypad {
+    grid-template-rows: repeat(5, minmax(clamp(38px, 6.5vh, 48px), auto));
+    grid-auto-rows: minmax(clamp(38px, 6.5vh, 48px), auto);
+    gap: clamp(0.25rem, 0.7vh, 0.45rem);
+  }
+
+  .calculator-keypad > button {
+    height: clamp(38px, 6.5vh, 48px);
+    min-height: clamp(38px, 6.5vh, 48px);
+    max-height: clamp(38px, 6.5vh, 48px);
+    font-size: clamp(0.9rem, 2.7vh, 1.8rem);
+  }
+
+  .calculator-keypad > button.row-span-2 {
+    height: calc(2 * clamp(38px, 6.5vh, 48px) + clamp(0.25rem, 0.7vh, 0.45rem));
+    max-height: none;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .calculator-workspace-layout {
+    min-height: 0;
+  }
+  .calculator-left-column,
+  .calculator-right-column {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+  }
+}
+
+
+/* Final responsive cashier layout overrides — portrait and landscape */
+.app-shell {
+  min-height: 100dvh;
+  height: auto;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: 0;
+}
+
+.content-scroll-under-bar {
+  min-height: 0;
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.calculator-workspace-layout,
+.calculator-left-column,
+.calculator-right-column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.calculator-keypad {
+  min-width: 0;
+  grid-auto-flow: row;
+}
+
+@media (orientation: portrait) {
+  html, body, #root {
+    min-height: 100dvh;
+    height: auto;
+  }
+
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-shell {
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+  }
+
+  .content-scroll-under-bar {
+    flex: 1 0 auto;
+    height: auto;
+    max-height: none;
+    overflow-y: visible !important;
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-workspace-layout {
+    display: flex !important;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .calculator-keypad {
+    flex: none;
+    grid-template-rows: repeat(5, 52px) !important;
+    grid-auto-rows: 52px !important;
+    gap: 0.5rem;
+  }
+
+  .calculator-keypad > button {
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+  }
+
+  .calculator-keypad > button.row-span-2 {
+    height: 108px;
+    min-height: 108px;
+    max-height: 108px;
+  }
+}
+
+@media (orientation: landscape) {
+  .app-shell {
+    min-height: 100dvh;
+    height: auto;
+    overflow: hidden;
+  }
+
+  .content-scroll-under-bar {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3rem);
+    overflow: hidden !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .calculator-workspace-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: stretch;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    gap: clamp(0.5rem, 1.2vw, 1rem);
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-right-column > section {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .calculator-keypad {
+    flex: none;
+    grid-template-rows: repeat(5, clamp(38px, 6.5vh, 48px)) !important;
+    grid-auto-rows: clamp(38px, 6.5vh, 48px) !important;
+    gap: clamp(0.25rem, 0.7vh, 0.45rem);
+  }
+
+  .calculator-keypad > button {
+    height: clamp(38px, 6.5vh, 48px);
+    min-height: clamp(38px, 6.5vh, 48px);
+    max-height: clamp(38px, 6.5vh, 48px);
+    font-size: clamp(0.9rem, 2.7vh, 1.8rem);
+  }
+
+  .calculator-keypad > button.row-span-2 {
+    height: calc(2 * clamp(38px, 6.5vh, 48px) + clamp(0.25rem, 0.7vh, 0.45rem));
+    min-height: calc(2 * clamp(38px, 6.5vh, 48px) + clamp(0.25rem, 0.7vh, 0.45rem));
+    max-height: none;
+  }
+}
+
+
+/* Customer marquee: clipped, responsive and direction-aware. */
+.sc360-marquee {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin-top: 0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.sc360-marquee > span {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  will-change: transform;
+}
+.sc360-marquee-left > span { animation-name: sc360-marquee-left; animation-timing-function: linear; }
+.sc360-marquee-right > span { animation-name: sc360-marquee-right; animation-timing-function: linear; }
+.sc360-marquee-up, .sc360-marquee-down { height: 42px; justify-content: center; }
+.sc360-marquee-up > span { animation-name: sc360-marquee-up; animation-timing-function: linear; }
+.sc360-marquee-down > span { animation-name: sc360-marquee-down; animation-timing-function: linear; }
+.sc360-marquee-loop > span { animation-iteration-count: infinite; }
+.sc360-marquee-once > span { animation-iteration-count: 1; animation-fill-mode: forwards; }
+.sc360-marquee-left > span, .sc360-marquee-right > span { animation-duration: 20s; }
+.sc360-marquee-up > span, .sc360-marquee-down > span { animation-duration: 20s; }
+@keyframes sc360-marquee-left { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+@keyframes sc360-marquee-right { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes sc360-marquee-up { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
+@keyframes sc360-marquee-down { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sc360-marquee > span { animation: none !important; transform: none !important; }
 }

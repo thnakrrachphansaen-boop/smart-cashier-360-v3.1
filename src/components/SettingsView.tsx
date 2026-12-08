@@ -12,6 +12,9 @@ import {
   Store,
   Sun,
   Trash2,
+  Type,
+  LayoutGrid,
+  RotateCcw,
   Upload,
   Vibrate,
   Volume2,
@@ -30,9 +33,9 @@ import {
 } from '../utils/exportUtils';
 import { triggerHaptic } from '../utils/haptics';
 import { formatPromptPayDisplay, validatePromptPayTarget } from '../utils/promptPay';
-import { playCalcSound } from '../utils/soundEffects';
+import { getKeypadVolume, playCalcSound, setKeypadVolume } from '../utils/soundEffects';
 import { validateBackupPayload } from '../utils/storage';
-import { speakThaiText } from '../utils/voiceAnnouncement';
+import { getVoiceVolume, setVoiceVolume, speakThaiText } from '../utils/voiceAnnouncement';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -56,6 +59,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [defaultVat, setDefaultVat] = useState<boolean>(settings.defaultVatEnabled);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [voiceVolume, setVoiceVolumeState] = useState<number>(() => getVoiceVolume());
+  const [keypadVolume, setKeypadVolumeState] = useState<number>(() => getKeypadVolume());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -116,6 +121,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const handleThemeToggle = async (theme: 'dark' | 'light') => {
     await onSaveSettings({ ...settings, theme });
+  };
+
+  const handleUiScaleChange = async (uiScale: AppSettings['uiScale']) => {
+    await onSaveSettings({ ...settings, uiScale });
+    showMsg('ok', `ปรับขนาดตัวอักษรและปุ่มเป็น ${Math.round(uiScale * 100)}% แล้ว`);
+  };
+
+  const handleLayoutDensityChange = async (layoutDensity: AppSettings['layoutDensity']) => {
+    await onSaveSettings({ ...settings, layoutDensity });
+    const labels = { compact: 'กระชับ', normal: 'ปกติ', spacious: 'โปร่งสบาย' };
+    showMsg('ok', `ปรับระยะห่าง Layout เป็นแบบ${labels[layoutDensity]}แล้ว`);
+  };
+
+  const handleResetDisplaySettings = async () => {
+    await onSaveSettings({ ...settings, uiScale: 1, layoutDensity: 'normal' });
+    showMsg('ok', 'รีเซ็ตขนาดและระยะ Layout เป็นค่าเริ่มต้นแล้ว');
   };
 
   const handleHapticToggle = async () => {
@@ -269,6 +290,139 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {statusMsg.text}
         </div>
       )}
+
+      {/* Calculator controls and customer announcement marquee */}
+      <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">การแสดงผลหน้าเครื่องคิดเงิน</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">เลือกแสดงปุ่มส่วนลดและ VAT ภายในกรอบเครื่องคิดเลข</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" aria-pressed={settings.showDiscountControl} onClick={() => void onSaveSettings({ ...settings, showDiscountControl: !settings.showDiscountControl })} className={`min-h-[44px] rounded-xl border px-3 text-xs font-bold ${settings.showDiscountControl ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-slate-300 dark:border-slate-700'}`}>ส่วนลด: {settings.showDiscountControl ? 'แสดง' : 'ซ่อน'}</button>
+          <button type="button" aria-pressed={settings.showVatControl} onClick={() => void onSaveSettings({ ...settings, showVatControl: !settings.showVatControl })} className={`min-h-[44px] rounded-xl border px-3 text-xs font-bold ${settings.showVatControl ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-slate-300 dark:border-slate-700'}`}>VAT 7%: {settings.showVatControl ? 'แสดง' : 'ซ่อน'}</button>
+        </div>
+      </section>
+
+      <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">ข้อความประชาสัมพันธ์วิ่ง</h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">แสดงข้อความต้อนรับลูกค้าบนหน้าเครื่องคิดเงิน</p>
+          </div>
+          <button type="button" aria-pressed={settings.marqueeEnabled} onClick={() => void onSaveSettings({ ...settings, marqueeEnabled: !settings.marqueeEnabled })} className={`rounded-lg px-3 py-2 text-xs font-bold ${settings.marqueeEnabled ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>{settings.marqueeEnabled ? 'เปิด' : 'ปิด'}</button>
+        </div>
+        <label className="block space-y-1 text-xs font-semibold">
+          <span>ข้อความ</span>
+          <input value={settings.marqueeText} onChange={(e) => void onSaveSettings({ ...settings, marqueeText: e.target.value })} maxLength={180} className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3 text-sm" placeholder="เช่น ยินดีต้อนรับ ขอบคุณที่ใช้บริการ" />
+        </label>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label className="space-y-1 text-xs font-semibold"><span>ขนาดตัวอักษร</span><input type="number" min="10" max="32" value={settings.marqueeFontSize} onChange={(e) => void onSaveSettings({ ...settings, marqueeFontSize: Math.min(32, Math.max(10, Number(e.target.value) || 14)) })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2" /></label>
+          <label className="space-y-1 text-xs font-semibold"><span>ความเร็ว</span><input type="number" min="5" max="60" value={settings.marqueeSpeed} onChange={(e) => void onSaveSettings({ ...settings, marqueeSpeed: Math.min(60, Math.max(5, Number(e.target.value) || 20)) })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2" /></label>
+          <label className="space-y-1 text-xs font-semibold"><span>สีข้อความ</span><input type="color" value={settings.marqueeTextColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeTextColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
+          <label className="space-y-1 text-xs font-semibold"><span>สีพื้นหลัง</span><input type="color" value={settings.marqueeBackgroundColor} onChange={(e) => void onSaveSettings({ ...settings, marqueeBackgroundColor: e.target.value })} className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent p-1" /></label>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="space-y-1 text-xs font-semibold"><span>ทิศทาง</span><select value={settings.marqueeDirection} onChange={(e) => void onSaveSettings({ ...settings, marqueeDirection: e.target.value as AppSettings['marqueeDirection'] })} className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2"><option value="left">ซ้าย</option><option value="right">ขวา</option><option value="up">ขึ้น</option><option value="down">ลง</option></select></label>
+          <label className="flex items-center gap-2 pt-4 text-xs font-semibold"><input type="checkbox" checked={settings.marqueeLoop} onChange={(e) => void onSaveSettings({ ...settings, marqueeLoop: e.target.checked })} />วนซ้ำต่อเนื่อง</label>
+        </div>
+        <div className="overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 p-3 text-center" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: settings.marqueeFontSize }}>
+          <span className="font-bold">{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
+        </div>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">การเปลี่ยนแปลงบันทึกลงเครื่องทันที · ตัวอย่างสีและขนาดด้านบน</p>
+      </section>
+
+      {/* Display size and layout density controls */}
+      <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <LayoutGrid className="h-4 w-4 text-emerald-500" />
+            ขนาดและระยะ Layout หน้าจอ
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            ปรับขนาดตัวอักษรและความหนาแน่นของพื้นที่แยกจากกัน มีผลกับทุกหน้า
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+            <Type className="h-4 w-4 text-blue-500" />
+            <span>ส่วนที่ 1: ขนาดตัวอักษรและปุ่ม (UI Scale)</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {([
+              { value: 0.9, label: 'เล็ก', percent: '90%' },
+              { value: 1, label: 'ปกติ', percent: '100%' },
+              { value: 1.1, label: 'ใหญ่', percent: '110%' },
+              { value: 1.2, label: 'ใหญ่มาก', percent: '120%' },
+            ] as const).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={(settings.uiScale ?? 1) === option.value}
+                onClick={() => void handleUiScaleChange(option.value)}
+                className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-xs font-bold transition-colors ${
+                  (settings.uiScale ?? 1) === option.value
+                    ? 'border-emerald-500 bg-emerald-600 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-300'
+                }`}
+              >
+                <span>{option.label}</span>
+                <span className="text-[11px] opacity-80">{option.percent}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 pt-4 dark:border-slate-800 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+            <LayoutGrid className="h-4 w-4 text-blue-500" />
+            <span>ส่วนที่ 2: ระยะห่างและความหนาแน่นของ Layout</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {([
+              { value: 'compact', label: 'กระชับ', description: 'ลดช่องว่าง แสดงข้อมูลได้มากขึ้น' },
+              { value: 'normal', label: 'ปกติ', description: 'ระยะห่างมาตรฐาน' },
+              { value: 'spacious', label: 'โปร่งสบาย', description: 'เพิ่มพื้นที่ อ่านและกดง่ายขึ้น' },
+            ] as const).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={(settings.layoutDensity ?? 'normal') === option.value}
+                onClick={() => void handleLayoutDensityChange(option.value)}
+                className={`flex min-h-[58px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-colors ${
+                  (settings.layoutDensity ?? 'normal') === option.value
+                    ? 'border-emerald-500 bg-emerald-600 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-300'
+                }`}
+              >
+                <span className="text-xs font-bold">{option.label}</span>
+                <span className="mt-0.5 text-[10px] opacity-80">{option.description}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            ค่าปัจจุบัน: UI {(settings.uiScale ?? 1) * 100}% · Layout {
+              (settings.layoutDensity ?? 'normal') === 'compact'
+                ? 'กระชับ'
+                : (settings.layoutDensity ?? 'normal') === 'spacious'
+                ? 'โปร่งสบาย'
+                : 'ปกติ'
+            }
+          </p>
+          <button
+            type="button"
+            onClick={() => void handleResetDisplaySettings()}
+            disabled={(settings.uiScale ?? 1) === 1 && (settings.layoutDensity ?? 'normal') === 'normal'}
+            className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            รีเซ็ตเป็นค่าเริ่มต้น
+          </button>
+        </div>
+      </section>
 
       {/* Shop & PromptPay Form (BUG 11 & BUG 12) */}
       <form
@@ -474,8 +628,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => void speakThaiText('รับชำระเงิน จำนวน 100 บาท เรียบร้อยแล้ว ขอบคุณครับ', true)}
-                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                onClick={() => void speakThaiText('รับชำระเงิน จำนวน 100 บาท เรียบร้อยแล้ว ขอบคุณครับ', settings.voiceEnabled)}
+                disabled={!settings.voiceEnabled || voiceVolume === 0}
+                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
               >
                 ทดสอบเสียงประกาศ
               </button>
@@ -494,6 +649,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {settings.voiceEnabled ? 'เปิดอยู่' : 'ปิดอยู่'}
           </button>
         </div>
+        <div className={`rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 ${!settings.voiceEnabled ? 'opacity-45' : ''}`}>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="sc360-voice-volume" className="text-xs font-semibold text-slate-700 dark:text-slate-300">ระดับเสียงประกาศ</label>
+            <span className="text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{voiceVolume}%</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="ลดเสียงประกาศ" disabled={!settings.voiceEnabled || voiceVolume === 0} onClick={() => { const v=Math.max(0,voiceVolume-5);setVoiceVolumeState(v);setVoiceVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">−</button>
+            <input id="sc360-voice-volume" type="range" min="0" max="100" step="1" value={voiceVolume} disabled={!settings.voiceEnabled} onChange={(e) => { const v=Number(e.target.value);setVoiceVolumeState(v);setVoiceVolume(v); }} className="min-w-0 flex-1 accent-emerald-500 disabled:cursor-not-allowed" />
+            <button type="button" aria-label="เพิ่มเสียงประกาศ" disabled={!settings.voiceEnabled || voiceVolume === 100} onClick={() => { const v=Math.min(100,voiceVolume+5);setVoiceVolumeState(v);setVoiceVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">+</button>
+          </div>
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">เสียงบี๊บยืนยันรับเงินจะใช้ระดับเสียงชุดนี้ และปิดพร้อมสวิตช์เสียงประกาศ</p>
+        </div>
 
         {/* Calculator Button Sound Setting (BUG 14) */}
         <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -508,8 +675,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => playCalcSound('equals', true)}
-                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                onClick={() => playCalcSound('equals', settings.calcSoundEnabled)}
+                disabled={!settings.calcSoundEnabled || keypadVolume === 0}
+                className="mt-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
               >
                 ทดสอบเสียงปุ่มกด
               </button>
@@ -527,6 +695,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           >
             {settings.calcSoundEnabled ? 'เปิดอยู่' : 'ปิดอยู่'}
           </button>
+        </div>
+        <div className={`rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2 ${!settings.calcSoundEnabled ? 'opacity-45' : ''}`}>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="sc360-keypad-volume" className="text-xs font-semibold text-slate-700 dark:text-slate-300">ระดับเสียงปุ่มเครื่องคิดเลข</label>
+            <span className="text-xs font-bold tabular-nums text-blue-600 dark:text-blue-400">{keypadVolume}%</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="ลดเสียงปุ่มเครื่องคิดเลข" disabled={!settings.calcSoundEnabled || keypadVolume === 0} onClick={() => { const v=Math.max(0,keypadVolume-5);setKeypadVolumeState(v);setKeypadVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">−</button>
+            <input id="sc360-keypad-volume" type="range" min="0" max="100" step="1" value={keypadVolume} disabled={!settings.calcSoundEnabled} onChange={(e) => { const v=Number(e.target.value);setKeypadVolumeState(v);setKeypadVolume(v); }} className="min-w-0 flex-1 accent-blue-500 disabled:cursor-not-allowed" />
+            <button type="button" aria-label="เพิ่มเสียงปุ่มเครื่องคิดเลข" disabled={!settings.calcSoundEnabled || keypadVolume === 100} onClick={() => { const v=Math.min(100,keypadVolume+5);setKeypadVolumeState(v);setKeypadVolume(v); }} className="h-9 w-9 rounded-lg border border-slate-300 dark:border-slate-700 font-bold disabled:opacity-30">+</button>
+          </div>
         </div>
 
         {/* Haptic Feedback Setting (BUG 05) */}

@@ -111,10 +111,46 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon clean assembleDebug
 
-      - name: Upload APK
+      - name: Verify Android package and prepare installable APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          echo "Checking APK archive integrity..."
+          unzip -t "$APK" | tail -n 2
+
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          AAPT="$BUILD_TOOLS/aapt"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+
+          echo "Checking Android manifest/package metadata..."
+          "$AAPT" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -q "^package:" /tmp/apk-badging.txt
+          grep -q "^sdkVersion:" /tmp/apk-badging.txt
+          grep -q "^targetSdkVersion:" /tmp/apk-badging.txt
+
+          echo "Checking APK signature..."
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          echo "Checking APK alignment..."
+          "$ZIPALIGN" -c -v 4 "$APK"
+
+          mkdir -p dist-apk
+          cp "$APK" "dist-apk/SMART-CASHIER-360-V3.1.apk"
+          {
+            echo "SMART CASHIER 360 V3.1"
+            echo "Install the .apk file on your Android phone."
+            echo "If GitHub downloads a ZIP file, extract the ZIP first, then tap SMART-CASHIER-360-V3.1.apk."
+            echo "Do not try to install the ZIP archive itself."
+            echo ""
+            grep -E "^(package|sdkVersion|targetSdkVersion):" /tmp/apk-badging.txt
+          } > dist-apk/INSTALL.txt
+
+      - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: SMART-CASHIER-360-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: SMART-CASHIER-360-APK-VERIFIED
+          path: dist-apk/*

@@ -75,6 +75,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   const [dims, setDims] = useState<EffectivePaperDimensions | null>(null);
   const [clippedWarning, setClippedWarning] = useState<string>('');
   const [isRendering, setIsRendering] = useState<boolean>(false);
+  const [isExporting, setIsExporting] = useState<boolean>(false);
   const [connectedPrinter, setConnectedPrinter] = useState<ConnectedBluetoothPrinter | null>(() =>
     getActivePrinterState()
   );
@@ -112,6 +113,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
     setIsRendering(true);
     (async () => {
       try {
+        if (document.fonts?.ready) await document.fonts.ready;
         const src = await buildSourceCanvas(activeProfile);
         if (cancelled) return;
         const composed = composeCanvasForThermalProfile(src, activeProfile, 16);
@@ -230,10 +232,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   };
 
   const handleExportDoc = async (fmt: 'pdf' | 'png' | 'jpg') => {
-    if (isRendering || !composedCanvasRef.current || !dims || !activeProfile) {
+    if (isRendering || isExporting || !composedCanvasRef.current || !dims || !activeProfile) {
       setFeedback({ type: 'info', text: 'กำลังเตรียมเอกสาร กรุณารอสักครู่แล้วลองใหม่' });
       return;
     }
+    setIsExporting(true);
+    setFeedback({ type: 'info', text: `กำลังสร้างไฟล์ ${fmt.toUpperCase()}...` });
     try {
       const cleanName = `${fileBaseName}-${dims.pageWidthMm}x${dims.pageHeightMm}mm`;
       if (fmt === 'png') await exportComposedCanvasAsPNG(composedCanvasRef.current, cleanName);
@@ -248,13 +252,15 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
         );
       }
       triggerHaptic('success');
-      setFeedback({ type: 'ok', text: `ส่งออก ${fmt.toUpperCase()} เรียบร้อยแล้ว` });
+      setFeedback({ type: 'ok', text: `บันทึกไฟล์สำเร็จ: ${cleanName}.${fmt}` });
       onPrintedSuccess?.(activeProfile, copies, fmt);
     } catch (err) {
       setFeedback({
         type: 'err',
         text: err instanceof Error ? err.message : 'ส่งออกไฟล์ไม่สำเร็จ',
       });
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -263,11 +269,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl max-h-[94dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        className="w-full max-w-5xl max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header + Stepper */}
@@ -292,7 +298,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left: Live Paper Preview */}
           <div className="lg:col-span-7 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100 dark:bg-[#0B1120] px-3 py-2">
@@ -691,12 +697,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
               <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
                 <div className="text-[10px] font-bold text-slate-500 mb-1.5">
-                  ส่งออกเอกสารพร้อมพิมพ์ (PDF / PNG / JPG)
+                  {isExporting ? 'กำลังสร้างไฟล์ กรุณารอสักครู่...' : 'ส่งออกเอกสารพร้อมพิมพ์ (PDF / PNG / JPG)'}
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    disabled={isRendering || !previewUrl || !dims}
+                    disabled={isRendering || isExporting || !previewUrl || !dims}
                     onClick={() => void handleExportDoc('pdf')}
                     className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold"
                   >
@@ -704,7 +710,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={isRendering || !previewUrl || !dims}
+                    disabled={isRendering || isExporting || !previewUrl || !dims}
                     onClick={() => void handleExportDoc('png')}
                     className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold"
                   >
@@ -712,7 +718,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={isRendering || !previewUrl || !dims}
+                    disabled={isRendering || isExporting || !previewUrl || !dims}
                     onClick={() => void handleExportDoc('jpg')}
                     className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold"
                   >
