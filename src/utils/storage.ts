@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hapticEnabled: true,
   voiceEnabled: true,
   calcSoundEnabled: true,
+  uiScale: 1,
+  layoutDensity: 'normal',
 };
 
 function openDatabase(): Promise<IDBDatabase | null> {
@@ -69,6 +71,26 @@ function writeLocalTransactions(txs: TransactionRecord[]): void {
 function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
   const legacyVoice = loadVoiceEnabled();
   const promptPayNum = typeof raw?.promptPayNumber === 'string' ? raw.promptPayNumber : '';
+  let savedUiScale: number | undefined;
+  let savedLayoutDensity: string | undefined;
+  try {
+    const storedScale = localStorage.getItem('sc360_ui_scale_v1');
+    const storedDensity = localStorage.getItem('sc360_layout_density_v1');
+    if (storedScale !== null) savedUiScale = Number(storedScale);
+    if (storedDensity !== null) savedLayoutDensity = storedDensity;
+  } catch {
+    // localStorage may be unavailable in restricted WebViews
+  }
+  const scaleCandidate = raw?.uiScale ?? savedUiScale;
+  const uiScale: AppSettings['uiScale'] =
+    scaleCandidate === 0.9 || scaleCandidate === 1 || scaleCandidate === 1.1 || scaleCandidate === 1.2
+      ? scaleCandidate
+      : 1;
+  const densityCandidate = raw?.layoutDensity ?? savedLayoutDensity;
+  const layoutDensity: AppSettings['layoutDensity'] =
+    densityCandidate === 'compact' || densityCandidate === 'normal' || densityCandidate === 'spacious'
+      ? densityCandidate
+      : 'normal';
   const inferredType =
     raw?.promptPayType === 'national_id' || raw?.promptPayType === 'mobile'
       ? raw.promptPayType
@@ -89,6 +111,8 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
     hapticEnabled: raw?.hapticEnabled !== false,
     voiceEnabled: typeof raw?.voiceEnabled === 'boolean' ? raw.voiceEnabled : legacyVoice,
     calcSoundEnabled: raw?.calcSoundEnabled !== false,
+    uiScale,
+    layoutDensity,
   };
 }
 
@@ -128,6 +152,13 @@ export async function loadSettings(): Promise<AppSettings> {
 export async function saveSettings(settings: AppSettings): Promise<void> {
   const normalized = normalizeSettings(settings);
   saveVoiceEnabled(normalized.voiceEnabled);
+
+  try {
+    localStorage.setItem('sc360_ui_scale_v1', String(normalized.uiScale));
+    localStorage.setItem('sc360_layout_density_v1', normalized.layoutDensity);
+  } catch {
+    // Settings are also persisted through the existing IndexedDB/localStorage store
+  }
 
   try {
     localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(normalized));

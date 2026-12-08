@@ -1,16 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0B1120"/>
-  <ellipse cx="256" cy="256" rx="214" ry="158" fill="none" stroke="#10B981" stroke-width="22"/>
-  <rect x="174" y="112" width="164" height="288" rx="28" fill="#F8FAFC" stroke="#10B981" stroke-width="14"/>
-  <rect x="198" y="140" width="116" height="62" rx="12" fill="#D1FAE5"/>
-  <rect x="210" y="157" width="92" height="10" rx="5" fill="#065F46"/>
-  <g fill="#25324D">
-    <rect x="198" y="224" width="32" height="32" rx="9"/>
-    <rect x="240" y="224" width="32" height="32" rx="9"/>
-    <rect x="282" y="224" width="32" height="32" rx="9"/>
-    <rect x="198" y="270" width="32" height="32" rx="9"/>
-    <rect x="240" y="270" width="32" height="32" rx="9"/>
-    <rect x="282" y="270" width="32" height="78" rx="9" fill="#10B981"/>
-    <rect x="198" y="316" width="74" height="32" rx="9"/>
-  </g>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#063d2e"/><stop offset=".52" stop-color="#001d18"/><stop offset="1" stop-color="#000d0b"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a6ff62"/><stop offset=".5" stop-color="#36e64e"/><stop offset="1" stop-color="#00a85c"/></linearGradient>
+ <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c5d3"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00b978"/><stop offset="1" stop-color="#005b46"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect x="7" y="7" width="498" height="498" rx="92" fill="url(#bg)" stroke="#087a50" stroke-width="5"/>
+<rect x="17" y="17" width="478" height="478" rx="82" fill="none" stroke="#16b86a" stroke-opacity=".42" stroke-width="2"/>
+<path d="M34 354 Q10 286 85 225" fill="none" stroke="url(#green)" stroke-width="8" stroke-linecap="round"/>
+<path d="M58 371 Q235 449 447 300 Q480 274 465 245" fill="none" stroke="url(#green)" stroke-width="12" stroke-linecap="round"/>
+<!-- receipt -->
+<path d="M158 48 L174 58 190 48 206 58 222 48 238 58 254 48 270 58 286 48 302 58 318 48 334 58 350 48 350 119 158 119Z" fill="url(#white)"/>
+<g stroke="#6d8796" stroke-width="7" stroke-linecap="round"><path d="M181 76H323M181 92H292M181 108H286"/></g>
+<!-- POS body -->
+<path d="M115 124 Q115 111 130 111 H360 Q378 111 378 130 V250 H397 Q410 250 410 264 V286 H102 V258 Q102 246 114 246Z" fill="url(#white)"/>
+<rect x="126" y="132" width="244" height="139" rx="17" fill="#071a1c" stroke="#d8e3eb" stroke-width="5"/>
+<rect x="139" y="145" width="218" height="113" rx="10" fill="url(#screen)"/>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M190 178h18l12 58h104l19-42H214"/><path d="M224 237h91"/></g>
+<circle cx="234" cy="248" r="7" fill="#fff"/><circle cx="306" cy="248" r="7" fill="#fff"/>
+<path d="M103 286 H410 V322 Q410 335 397 335 H116 Q103 335 103 322Z" fill="#182a30" stroke="#c6d2df" stroke-width="5"/>
+<circle cx="255" cy="310" r="10" fill="#a9bdc8"/>
+<!-- growth bars -->
+<rect x="374" y="177" width="32" height="79" rx="7" fill="#ffbf18"/>
+<rect x="414" y="155" width="32" height="101" rx="7" fill="#20a9f2"/>
+<rect x="454" y="129" width="32" height="127" rx="7" fill="url(#green)"/>
+<path d="M373 148 Q420 142 473 92" fill="none" stroke="url(#green)" stroke-width="9" stroke-linecap="round"/>
+<path d="M451 92h24v24" fill="none" stroke="#8cff55" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- wordmark -->
+<text x="256" y="397" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="51" font-weight="900" letter-spacing="2" fill="#fff">SMART</text>
+<text x="256" y="447" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="900" letter-spacing="1" fill="url(#green)">CASHIER</text>
+<rect x="175" y="462" width="162" height="3" rx="2" fill="url(#green)"/>
+<text x="256" y="489" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" letter-spacing="3" fill="#55ee65">360</text>
 </svg>
