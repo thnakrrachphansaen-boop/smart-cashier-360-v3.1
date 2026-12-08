@@ -329,16 +329,21 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             </div>
 
             {/* Dominant Net Total - Enlarged for high-contrast visibility */}
-            <div className="my-2 sm:my-3 flex min-h-[150px] items-center justify-between gap-2 overflow-visible rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-3 py-5 sm:min-h-[190px] sm:px-6 sm:py-6">
+            <div className="my-2 sm:my-3 flex min-w-0 min-h-[112px] sm:min-h-[150px] items-center justify-between gap-2 overflow-hidden rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-3 py-4 sm:px-6 sm:py-5">
               <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">
                 ฿
               </span>
               <div
-                className={`min-w-0 flex-1 overflow-visible text-right leading-[1.12] font-black tracking-tight tabular-nums text-slate-950 dark:text-white break-words ${
-                  formatTHB(summary.netTotal).length > 10
-                    ? 'text-[clamp(2.75rem,10vw,4.5rem)] sm:text-7xl'
-                    : 'text-[clamp(3.75rem,15vw,6rem)] sm:text-8xl lg:text-[6rem]'
-                }`}
+                className="min-w-0 flex-1 text-right leading-[1.05] font-black tracking-tight tabular-nums text-slate-950 dark:text-white"
+                style={{
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  minWidth: 0,
+                  flex: 1,
+                  textAlign: 'right',
+                  fontSize: `clamp(1.35rem, ${formatTHB(summary.netTotal).length > 9 ? '7vw' : '11vw'}, ${formatTHB(summary.netTotal).length > 9 ? '3.25rem' : '5.25rem'})`,
+                }}
               >
                 {formatTHB(summary.netTotal)}
               </div>
@@ -549,13 +554,13 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             </button>
           </div>
 
-          <div className="flex-1 min-h-0 grid grid-cols-[1.22fr_1.22fr_1.22fr_0.78fr] grid-rows-[0.74fr_1.12fr_1.12fr_1.12fr_1.08fr] gap-1.5 sm:gap-2.5">
+          <div className="flex-1 min-h-0 grid grid-cols-[1.22fr_1.22fr_1.22fr_0.78fr] grid-rows-[repeat(5,minmax(54px,1fr))] gap-2 sm:gap-2.5">
             {/* Row 1: Compact utility & operator keys (AC, Backspace, ÷, ×) */}
             <button
               type="button"
               data-haptic="operator"
               onClick={handleClearAC}
-              className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-rose-500/12 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-sm sm:text-base hover:bg-rose-500/20 active:scale-[0.96] transition-all"
+              className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-rose-500/12 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-sm sm:text-base hover:bg-rose-500/20 active:scale-[0.96] transition-all"
             >
               AC
             </button>
@@ -564,7 +569,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               data-haptic="operator"
               onClick={handleBackspace}
               aria-label="ลบตัวเลขย้อนหลัง"
-              className="flex h-full min-h-0 items-center justify-center rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
+              className="flex h-full min-h-[54px] items-center justify-center rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
             >
               <Delete className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
@@ -572,7 +577,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               type="button"
               data-haptic="operator"
               onClick={() => appendToken('÷')}
-              className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
+              className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
             >
               ÷
             </button>
@@ -580,7 +585,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               type="button"
               data-haptic="operator"
               onClick={() => appendToken('×')}
-              className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
+              className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
             >
               ×
             </button>
@@ -591,7 +596,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                 key={digit}
                 type="button"
                 onClick={() => appendToken(digit)}
-                className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
+                className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
               >
                 {digit}
               </button>
@@ -600,7 +605,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               type="button"
               data-haptic="operator"
               onClick={() => appendToken('-')}
-              className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
+              className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
             >
               −
             </button>
@@ -611,7 +616,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                 key={digit}
                 type="button"
                 onClick={() => appendToken(digit)}
-                className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
+                className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
               >
                 {digit}
               </button>
@@ -620,7 +625,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               type="button"
               data-haptic="operator"
               onClick={() => appendToken('+')}
-              className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
+              className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-base sm:text-lg hover:bg-amber-500/25 active:scale-[0.96] transition-all"
             >
               +
             </button>
@@ -631,7 +636,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                 key={digit}
                 type="button"
                 onClick={() => appendToken(digit)}
-                className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
+                className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
               >
                 {digit}
               </button>
@@ -641,7 +646,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
               data-haptic="operator"
               onClick={handleEquals}
               aria-label="เท่ากับ"
-              className="row-span-2 h-full min-h-0 rounded-xl sm:rounded-2xl bg-blue-600 text-white font-bold text-xl sm:text-2xl shadow-md shadow-blue-600/25 hover:bg-blue-500 active:scale-[0.96] transition-all"
+              className="row-span-2 h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-blue-600 text-white font-bold text-xl sm:text-2xl shadow-md shadow-blue-600/25 hover:bg-blue-500 active:scale-[0.96] transition-all"
             >
               =
             </button>
@@ -650,14 +655,14 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             <button
               type="button"
               onClick={() => appendToken('0')}
-              className="col-span-2 h-full min-h-0 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
+              className="col-span-2 h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none tabular-nums hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
             >
               0
             </button>
             <button
               type="button"
               onClick={() => appendToken('.')}
-              className="h-full min-h-0 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
+              className="h-full min-h-[54px] rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/70 dark:border-slate-700/60 text-slate-950 dark:text-white font-black text-3xl sm:text-4xl lg:text-[2.75rem] leading-none hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.96] transition-all"
             >
               .
             </button>
