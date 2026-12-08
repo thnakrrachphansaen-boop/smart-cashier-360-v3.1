@@ -933,22 +933,18 @@ html { font-size: 16px !important; }
 }
 
 
+
 /* Mobile portrait: use the full viewport and prioritize the calculator keypad. */
 @media (orientation: portrait) and (max-width: 767px) {
-  html,
-  body,
-  #root {
+  html, body, #root {
     width: 100%;
     height: 100%;
     min-height: 100dvh;
     overflow: hidden;
   }
+  body { overflow: hidden; }
 
-  body {
-    overflow: hidden;
-  }
-
-  .app-shell {
+  .app-shell.calculator-shell {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -960,86 +956,91 @@ html { font-size: 16px !important; }
     padding-bottom: 0;
   }
 
-  .content-scroll-under-bar {
+  .calculator-shell > .content-scroll-under-bar {
     flex: 1 1 0%;
     min-height: 0;
     height: auto;
     max-height: none;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    padding: 0 0.5rem calc(4.25rem + env(safe-area-inset-bottom, 0px));
+    padding: 0 0.5rem calc(4.25rem + env(safe-area-inset-bottom, 0px)) !important;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
   }
 
-  .calculator-workspace-layout {
+  .calculator-shell .calculator-workspace-layout {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "display"
-      "keypad"
-      "payment";
+    grid-template-areas: "display" "keypad" "payment";
     align-content: start;
     align-items: stretch;
     gap: 0.5rem;
     width: 100%;
     min-height: 0;
     height: auto;
+    max-height: none;
+    overflow: visible;
     padding: 0;
   }
 
-  /* Promote the three functional panels into one clear vertical layout. */
-  .calculator-left-column,
-  .calculator-right-column {
+  .calculator-shell .calculator-left-column,
+  .calculator-shell .calculator-right-column {
     display: contents;
   }
 
-  .calculator-left-column > section:first-child {
+  .calculator-shell .calculator-left-column > section:first-child {
     grid-area: display;
     min-width: 0;
+    height: auto;
+    overflow: visible;
     margin: 0;
     padding: 0.65rem;
   }
 
-  .calculator-right-column > section {
+  .calculator-shell .calculator-right-column > section {
     grid-area: keypad;
     display: flex;
     flex-direction: column;
+    flex: 0 0 auto;
     min-width: 0;
     min-height: 0;
+    height: auto;
+    overflow: visible;
     margin: 0;
     padding: 0.65rem;
   }
 
-  .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] {
+  .calculator-shell .calculator-left-column > section[aria-label="เลือกวิธีรับชำระเงิน"] {
     grid-area: payment;
     min-width: 0;
+    height: auto;
     margin: 0;
   }
 
-  .calculator-keypad {
+  .calculator-shell .calculator-keypad {
     flex: none;
+    min-height: 0;
     grid-template-rows: repeat(5, minmax(58px, 1fr)) !important;
     grid-auto-rows: minmax(58px, auto) !important;
     gap: 0.45rem;
-    min-height: 0;
   }
 
-  .calculator-keypad > button {
+  .calculator-shell .calculator-keypad > button {
     width: 100%;
-    height: auto;
-    min-height: 58px;
-    max-height: none;
+    height: auto !important;
+    min-height: 58px !important;
+    max-height: none !important;
     padding: 0.25rem;
+    overflow: visible;
   }
 
-  .calculator-keypad > button.row-span-2 {
-    height: auto;
-    min-height: 120px;
-    max-height: none;
+  .calculator-shell .calculator-keypad > button.row-span-2 {
+    height: auto !important;
+    min-height: 120px !important;
+    max-height: none !important;
   }
 
-  .calculator-payment-cta {
+  .calculator-shell .calculator-payment-cta {
     flex: 0 0 50px;
     width: 100%;
     min-height: 50px;
@@ -1050,7 +1051,7 @@ html { font-size: 16px !important; }
     line-height: 1.1;
   }
 
-  .calculator-payment-cta .calculator-payment-amount {
+  .calculator-shell .calculator-payment-cta .calculator-payment-amount {
     flex: 0 1 auto;
     min-width: 0;
     max-width: 55%;
