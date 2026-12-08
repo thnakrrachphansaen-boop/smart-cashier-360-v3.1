@@ -107,6 +107,27 @@ jobs:
             fs.writeFileSync(p, s);
           '
 
+      - name: Set unique Android version for this build
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          const runNumber = Number(process.env.GITHUB_RUN_NUMBER);
+          if (!Number.isInteger(runNumber) || runNumber < 1) {
+            throw new Error('Invalid GitHub Actions run number');
+          }
+          if (!/versionCode\\s+\\d+/.test(gradle) || !/versionName\\s+"[^"]+"/.test(gradle)) {
+            throw new Error('Could not locate Android versionCode/versionName in generated build.gradle');
+          }
+          gradle = gradle.replace(/versionCode\\s+\\d+/, `versionCode ${runNumber}`);
+          gradle = gradle.replace(/versionName\\s+"[^"]+"/, `versionName "3.1.${runNumber}"`);
+          fs.writeFileSync(path, gradle);
+          console.log(`Set Android versionCode=${runNumber}, versionName=3.1.${runNumber}`);
+          NODE
+
       - name: Build APK
         run: |
           cd android
