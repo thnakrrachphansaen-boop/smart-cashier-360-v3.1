@@ -119,11 +119,11 @@ jobs:
           if (!Number.isInteger(runNumber) || runNumber < 1) {
             throw new Error('Invalid GitHub Actions run number');
           }
-          if (!/versionCode\\s+\\d+/.test(gradle) || !/versionName\\s+"[^"]+"/.test(gradle)) {
+          if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+"[^"]+"/.test(gradle)) {
             throw new Error('Could not locate Android versionCode/versionName in generated build.gradle');
           }
-          gradle = gradle.replace(/versionCode\\s+\\d+/, `versionCode ${runNumber}`);
-          gradle = gradle.replace(/versionName\\s+"[^"]+"/, `versionName "3.1.${runNumber}"`);
+          gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${runNumber}`);
+          gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "3.1.${runNumber}"`);
           fs.writeFileSync(path, gradle);
           console.log(`Set Android versionCode=${runNumber}, versionName=3.1.${runNumber}`);
           NODE
