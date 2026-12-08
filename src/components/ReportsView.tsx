@@ -750,7 +750,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             ) : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {selectedDayTransactions.map((tx) => (
-                  <button key={tx.id} type="button" onClick={() => openTransactionDetail(tx)} className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <button key={tx.id} type="button" onClick={() => { setSelectedDayKey(null); openTransactionDetail(tx); }} className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <div className="min-w-0"><div className="text-sm font-bold text-slate-900 dark:text-white">บิล #{tx.receiptNo}</div><div className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{formatThaiDateTime(tx.createdAt)} · {formatPaymentMethodThai(tx.paymentMethod)}</div></div>
                     <div className="flex shrink-0 items-center gap-2"><span className="font-mono text-sm font-extrabold text-emerald-600 dark:text-emerald-400">฿{formatTHB(tx.netTotal)}</span><ChevronRight className="h-4 w-4 text-slate-400" /></div>
                   </button>
