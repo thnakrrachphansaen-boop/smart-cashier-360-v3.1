@@ -491,7 +491,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Thumb Navigation (< 10% viewport height) */}
       <nav
         aria-label="แถบนำทางมือถือ"
-        className="md:hidden landscape:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
+        className="md:hidden landscape:hidden fixed bottom-0 left-0 right-0 z-20 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
       >
         <div className="grid grid-cols-6 h-[54px] items-center">
           {navItems.map((item) => {
