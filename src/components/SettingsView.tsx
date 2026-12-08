@@ -12,6 +12,9 @@ import {
   Store,
   Sun,
   Trash2,
+  Type,
+  LayoutGrid,
+  RotateCcw,
   Upload,
   Vibrate,
   Volume2,
@@ -116,6 +119,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const handleThemeToggle = async (theme: 'dark' | 'light') => {
     await onSaveSettings({ ...settings, theme });
+  };
+
+  const handleUiScaleChange = async (uiScale: AppSettings['uiScale']) => {
+    await onSaveSettings({ ...settings, uiScale });
+    showMsg('ok', `ปรับขนาดตัวอักษรและปุ่มเป็น ${Math.round(uiScale * 100)}% แล้ว`);
+  };
+
+  const handleLayoutDensityChange = async (layoutDensity: AppSettings['layoutDensity']) => {
+    await onSaveSettings({ ...settings, layoutDensity });
+    const labels = { compact: 'กระชับ', normal: 'ปกติ', spacious: 'โปร่งสบาย' };
+    showMsg('ok', `ปรับระยะห่าง Layout เป็นแบบ${labels[layoutDensity]}แล้ว`);
+  };
+
+  const handleResetDisplaySettings = async () => {
+    await onSaveSettings({ ...settings, uiScale: 1, layoutDensity: 'normal' });
+    showMsg('ok', 'รีเซ็ตขนาดและระยะ Layout เป็นค่าเริ่มต้นแล้ว');
   };
 
   const handleHapticToggle = async () => {
@@ -269,6 +288,99 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {statusMsg.text}
         </div>
       )}
+
+      {/* Display size and layout density controls */}
+      <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <LayoutGrid className="h-4 w-4 text-emerald-500" />
+            ขนาดและระยะ Layout หน้าจอ
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            ปรับขนาดตัวอักษรและความหนาแน่นของพื้นที่แยกจากกัน มีผลกับทุกหน้า
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+            <Type className="h-4 w-4 text-blue-500" />
+            <span>ส่วนที่ 1: ขนาดตัวอักษรและปุ่ม (UI Scale)</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {([
+              { value: 0.9, label: 'เล็ก', percent: '90%' },
+              { value: 1, label: 'ปกติ', percent: '100%' },
+              { value: 1.1, label: 'ใหญ่', percent: '110%' },
+              { value: 1.2, label: 'ใหญ่มาก', percent: '120%' },
+            ] as const).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={(settings.uiScale ?? 1) === option.value}
+                onClick={() => void handleUiScaleChange(option.value)}
+                className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-xs font-bold transition-colors ${
+                  (settings.uiScale ?? 1) === option.value
+                    ? 'border-emerald-500 bg-emerald-600 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-300'
+                }`}
+              >
+                <span>{option.label}</span>
+                <span className="text-[11px] opacity-80">{option.percent}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 pt-4 dark:border-slate-800 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+            <LayoutGrid className="h-4 w-4 text-blue-500" />
+            <span>ส่วนที่ 2: ระยะห่างและความหนาแน่นของ Layout</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {([
+              { value: 'compact', label: 'กระชับ', description: 'ลดช่องว่าง แสดงข้อมูลได้มากขึ้น' },
+              { value: 'normal', label: 'ปกติ', description: 'ระยะห่างมาตรฐาน' },
+              { value: 'spacious', label: 'โปร่งสบาย', description: 'เพิ่มพื้นที่ อ่านและกดง่ายขึ้น' },
+            ] as const).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={(settings.layoutDensity ?? 'normal') === option.value}
+                onClick={() => void handleLayoutDensityChange(option.value)}
+                className={`flex min-h-[58px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-colors ${
+                  (settings.layoutDensity ?? 'normal') === option.value
+                    ? 'border-emerald-500 bg-emerald-600 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-300'
+                }`}
+              >
+                <span className="text-xs font-bold">{option.label}</span>
+                <span className="mt-0.5 text-[10px] opacity-80">{option.description}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            ค่าปัจจุบัน: UI {(settings.uiScale ?? 1) * 100}% · Layout {
+              (settings.layoutDensity ?? 'normal') === 'compact'
+                ? 'กระชับ'
+                : (settings.layoutDensity ?? 'normal') === 'spacious'
+                ? 'โปร่งสบาย'
+                : 'ปกติ'
+            }
+          </p>
+          <button
+            type="button"
+            onClick={() => void handleResetDisplaySettings()}
+            disabled={(settings.uiScale ?? 1) === 1 && (settings.layoutDensity ?? 'normal') === 'normal'}
+            className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            รีเซ็ตเป็นค่าเริ่มต้น
+          </button>
+        </div>
+      </section>
 
       {/* Shop & PromptPay Form (BUG 11 & BUG 12) */}
       <form
