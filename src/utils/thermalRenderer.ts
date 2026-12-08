@@ -223,23 +223,25 @@ export async function exportAndSaveFile(
   const safeName = safeExportName(filename);
   if (Capacitor.isNativePlatform()) {
     await Filesystem.requestPermissions().catch(() => undefined);
+    const savedPath = `SMART-CASHIER-360/${safeName}`;
     await Filesystem.writeFile({
-      path: safeName,
+      path: savedPath,
       data: await blobToBase64(blob),
       directory: Directory.Documents,
       recursive: true,
     });
-    announceExport(`บันทึก ${safeName} แล้วใน Documents`);
+    announceExport(`บันทึก ${safeName} สำเร็จแล้ว: Documents/SMART-CASHIER-360`);
     return;
   }
 
-  const anchorSupportsDownload = 'download' in document.createElement('a');
-  if (!anchorSupportsDownload && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+  const anchorSupportsDownload = typeof document !== 'undefined' && 'download' in document.createElement('a');
+  const canShareFiles = typeof navigator !== 'undefined'
+    && typeof navigator.share === 'function'
+    && (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [new File([blob], safeName, { type: mimeType })] }));
+  if (!anchorSupportsDownload && canShareFiles) {
     const file = new File([blob], safeName, { type: mimeType });
-    if (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: safeName, text: 'ไฟล์จาก SMART CASHIER 360' });
-      return;
-    }
+    await navigator.share({ files: [file], title: safeName, text: 'ไฟล์จาก SMART CASHIER 360' });
+    return;
   }
 
   const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
