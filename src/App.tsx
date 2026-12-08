@@ -462,6 +462,7 @@ export default function App() {
                 transactions={transactions}
                 onOpenReceipt={(tx) => setActiveReceipt(tx)}
                 onDeleteTransaction={handleDeleteTransaction}
+                onUpdateTransaction={handleUpdateTransaction}
               />
             )}
 
