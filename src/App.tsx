@@ -368,7 +368,7 @@ export default function App() {
   ];
 
   return (
-    <div className={`app-shell ${activeTab === 'calculator' ? 'calculator-shell' : ''} w-full flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors`}>
+    <div className={`app-shell ${activeTab === 'calculator' ? 'calculator-shell' : ''} ${activeTab === 'history' ? 'history-shell' : ''} w-full flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors`}>
       <OfflineBanner />
       {exportToast && (
         <div role="status" aria-live="polite" className="fixed top-3 left-1/2 z-[100] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2 text-center text-xs font-bold text-white shadow-xl">
