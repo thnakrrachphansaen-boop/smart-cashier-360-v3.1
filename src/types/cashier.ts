@@ -68,6 +68,16 @@ export interface AppSettings {
   calcSoundEnabled: boolean;
   uiScale: 0.9 | 1 | 1.1 | 1.2;
   layoutDensity: 'compact' | 'normal' | 'spacious';
+  showDiscountControl: boolean;
+  showVatControl: boolean;
+  marqueeEnabled: boolean;
+  marqueeText: string;
+  marqueeFontSize: number;
+  marqueeTextColor: string;
+  marqueeBackgroundColor: string;
+  marqueeSpeed: number;
+  marqueeDirection: 'left' | 'right' | 'up' | 'down';
+  marqueeLoop: boolean;
 }
 
 export interface BackupPayload {
