@@ -457,9 +457,6 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
         </div>
       )}
 
-      <div className="grab-quickprint-layout grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* LEFT: Ultra-Fast Order Entry & Keypad */}
-        <div className="grab-quickprint-entry-column lg:col-span-7 space-y-3">
           {/* Type Switcher */}
           <div className="grab-quickprint-type-switcher grid grid-cols-2 gap-2">
             <button
@@ -499,6 +496,9 @@ export const GrabQuickPrintPanel: React.FC<GrabQuickPrintPanelProps> = ({
             </button>
           </div>
 
+      <div className="grab-quickprint-layout grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* LEFT: Ultra-Fast Order Entry & Keypad */}
+        <div className="grab-quickprint-entry-column lg:col-span-7 space-y-3">
           {/* Main Quick Card */}
           <div className="grab-quickprint-order-entry rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 space-y-3.5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
