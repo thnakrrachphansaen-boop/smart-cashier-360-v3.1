@@ -5,6 +5,7 @@ import { AppSettings, BackupPayload, PaymentMethod, TransactionRecord } from '..
 import { ThermalPrinterProfile } from '../types/printer';
 import { formatTHB } from './calculatorEngine';
 import { formatPromptPayDisplay } from './promptPay';
+import { exportAndSaveFile, exportJsPdfDocument, shareExportedFile } from './thermalRenderer';
 import { exportJsPdfDocument, shareExportedFile } from './thermalRenderer';
 
 export function formatThaiDateTime(iso: string): string {
@@ -76,7 +77,7 @@ export function formatPaymentMethodThai(method: PaymentMethod): string {
 }
 
 export function triggerFileDownload(blob: Blob, filename: string): void {
-  void exportAndSaveFile(blob, filename, blob.type || 'application/octet-stream').catch((error) => {
+  void exportAndSaveFile(blob, filename, blob.type || 'application/octet-stream').catch((error: unknown) => {
     console.error('Export failed:', error);
   });
 }
