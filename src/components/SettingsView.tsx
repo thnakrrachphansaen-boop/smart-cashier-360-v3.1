@@ -384,7 +384,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </section>
 
-      {/* Shop & PromptPay Form (BUG 11 & BUG 12) */}
+      {/* Calculator quick-control visibility */}
+      <section className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">ปุ่มลัดในหน้าเครื่องคิดเลข</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">เลือกแสดงหรือซ่อนปุ่มส่วนลดและ VAT 7% บนหน้าคิดเงิน โดยไม่ลบข้อมูลการตั้งค่าเดิม</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" aria-pressed={settings.showDiscountControl !== false}
+            onClick={() => void onSaveSettings({ ...settings, showDiscountControl: settings.showDiscountControl === false })}
+            className={`min-h-[48px] rounded-xl border px-3 text-sm font-bold ${settings.showDiscountControl !== false ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-300'}`}>
+            ส่วนลด: {settings.showDiscountControl !== false ? 'แสดง' : 'ซ่อน'}
+          </button>
+          <button type="button" aria-pressed={settings.showVatControl !== false}
+            onClick={() => void onSaveSettings({ ...settings, showVatControl: settings.showVatControl === false })}
+            className={`min-h-[48px] rounded-xl border px-3 text-sm font-bold ${settings.showVatControl !== false ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-[#0B1120] dark:text-slate-300'}`}>
+            VAT 7%: {settings.showVatControl !== false ? 'แสดง' : 'ซ่อน'}
+          </button>
+        </div>
+      </section>
+
+      {/* Shop & PromptPay Form (BUG 11 & BUG 12) */
       <form
         onSubmit={(e) => void handleSaveShopConfig(e)}
         className="rounded-2xl bg-white dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4"
