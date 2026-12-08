@@ -2,9 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   History as HistoryIcon,
   PlusCircle,
-  Printer,
   Receipt,
-  Settings,
   ShoppingBag,
   Sticker,
   Zap,
@@ -98,7 +96,6 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
     { id: 'builder', label: 'สร้างออเดอร์', icon: PlusCircle },
     { id: 'history', label: 'ประวัติออเดอร์', icon: HistoryIcon },
     { id: 'receipts', label: 'ใบเสร็จออเดอร์', icon: Receipt },
-    { id: 'printer', label: 'เครื่องพิมพ์', icon: Settings },
   ];
 
   return (
@@ -125,7 +122,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
         </div>
 
         {/* Clean 5-Section Menu Grid */}
-        <div className="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] p-1">
+        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] p-1">
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -155,30 +152,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
           })}
         </div>
 
-        {/* เมนูเครื่องมือรองไว้ใต้เมนูหลัก และตั้งค่าเครื่องพิมพ์ไว้ท้ายสุด */}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          {onSwitchToLabelDesigner && (
-            <button
-              type="button"
-              onClick={onSwitchToLabelDesigner}
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
-            >
-              <Sticker className="h-3.5 w-3.5 text-emerald-600" /> ออกแบบป้ายสินค้า
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setSubTab('printer')}
-            className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${
-              connectedPrinter
-                ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                : 'bg-slate-100 dark:bg-[#0B1120] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-            }`}
-          >
-            <Printer className="h-3.5 w-3.5" />
-            <span>{connectedPrinter ? connectedPrinter.deviceName : 'ตั้งค่าเครื่องพิมพ์'}</span>
-          </button>
-        </div>
+
       </div>
 
       {/* SECTION 1: พิมพ์ด่วน! */}
@@ -256,24 +230,50 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
         />
       )}
 
-      {/* SECTION 5: เครื่องพิมพ์ */}
-      {subTab === 'printer' && (
-        <ThermalPrinterSettingsPanel
-          profiles={printerProfiles}
-          activeProfile={activeProfile}
-          onSelectProfile={(profile) => {
-            setActiveProfile(profile);
-            saveActivePrinterProfileId(profile.id);
-          }}
-          onProfilesChanged={(nextList, nextActive) => {
-            setPrinterProfiles(nextList);
-            setActiveProfile(nextActive);
-            saveActivePrinterProfileId(nextActive.id);
-          }}
-          connectedPrinter={connectedPrinter}
-          onConnectedPrinterChange={setConnectedPrinter}
-        />
-      )}
+
+      {/* ตั้งค่าและเครื่องมือรองอยู่ล่างสุด เพื่อให้เข้าถึงการพิมพ์ด่วนก่อน */}
+      <div className="mt-5 border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+        <div className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">การตั้งค่าและเครื่องมือเพิ่มเติม</div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSubTab(subTab === 'printer' ? 'quick_print' : 'printer')}
+            className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${
+              connectedPrinter
+                ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'bg-slate-100 dark:bg-[#0B1120] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+            }`}
+          >
+            <span>{connectedPrinter ? `เครื่องพิมพ์: ${connectedPrinter.deviceName}` : 'ตั้งค่าเครื่องพิมพ์'}</span>
+          </button>
+          {onSwitchToLabelDesigner && (
+            <button
+              type="button"
+              onClick={onSwitchToLabelDesigner}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
+            >
+              <Sticker className="h-3.5 w-3.5 text-emerald-600" /> ออกแบบป้ายสินค้า
+            </button>
+          )}
+        </div>
+        {subTab === 'printer' && (
+          <ThermalPrinterSettingsPanel
+            profiles={printerProfiles}
+            activeProfile={activeProfile}
+            onSelectProfile={(profile) => {
+              setActiveProfile(profile);
+              saveActivePrinterProfileId(profile.id);
+            }}
+            onProfilesChanged={(nextList, nextActive) => {
+              setPrinterProfiles(nextList);
+              setActiveProfile(nextActive);
+              saveActivePrinterProfileId(nextActive.id);
+            }}
+            connectedPrinter={connectedPrinter}
+            onConnectedPrinterChange={setConnectedPrinter}
+          />
+        )}
+      </div>
     </div>
   );
 };
