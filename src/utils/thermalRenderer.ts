@@ -297,7 +297,7 @@ export async function exportComposedCanvasAsPNG(
 ): Promise<void> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
-  await saveExportedFile(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`, 'image/png');
+  await exportAndSaveFile(blob, fileName.endsWith('.png') ? fileName : `${fileName}.png`, 'image/png');
 }
 
 export async function exportComposedCanvasAsJPG(
@@ -316,7 +316,7 @@ export async function exportComposedCanvasAsJPG(
     flattened.toBlob(resolve, 'image/jpeg', 0.95)
   );
   if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ JPG ได้');
-  await saveExportedFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`, 'image/jpeg');
+  await exportAndSaveFile(blob, fileName.endsWith('.jpg') ? fileName : `${fileName}.jpg`, 'image/jpeg');
 }
 
 /**
@@ -327,7 +327,7 @@ export async function exportComposedCanvasAsJPG(
 export async function exportJsPdfDocument(doc: jsPDF, fileName: string): Promise<void> {
   const pdfBlob = doc.output('blob');
   if (!pdfBlob || pdfBlob.size === 0) throw new Error('ไม่สามารถสร้างไฟล์ PDF ได้');
-  await saveExportedFile(pdfBlob, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`, 'application/pdf');
+  await exportAndSaveFile(pdfBlob, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`, 'application/pdf');
 }
 
 export async function exportComposedCanvasAsPDF(
