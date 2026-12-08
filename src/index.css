@@ -1321,3 +1321,54 @@ html { font-size: 16px !important; }
 /* Optional blinking effect runs on the marquee viewport while the text keeps moving. */
 .sc360-marquee-blink { animation: sc360-marquee-blink 0.9s steps(2, end) infinite; }
 @keyframes sc360-marquee-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.22; } }
+
+
+/* Customer-facing cashier display: larger payment amount and announcement bar. */
+.calculator-shell .calculator-left-column > section:first-child > div:first-child > span:first-child {
+  font-size: clamp(1.35rem, 3.2vw, 2.15rem);
+}
+.calculator-shell .calculator-left-column > section:first-child .sc360-marquee {
+  min-height: clamp(48px, 6.2vh, 64px);
+  height: clamp(48px, 6.2vh, 64px);
+  padding-inline: clamp(0.85rem, 2vw, 1.25rem);
+  border-radius: 1rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.calculator-shell .calculator-left-column > section:first-child .sc360-marquee > span {
+  font-size: clamp(1.15rem, 2.6vw, 1.9rem) !important;
+  line-height: 1.15;
+}
+.calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\/8 {
+  min-height: clamp(100px, 14vh, 142px);
+  padding: clamp(0.85rem, 2vh, 1.25rem);
+  justify-content: center;
+}
+.calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\/8 > div:first-child {
+  min-height: 3.25rem;
+}
+@media (orientation: landscape) {
+  .calculator-shell .calculator-left-column > section:first-child .sc360-marquee {
+    min-height: clamp(38px, 7vh, 52px);
+    height: clamp(38px, 7vh, 52px);
+  }
+  .calculator-shell .calculator-left-column > section:first-child .sc360-marquee > span {
+    font-size: clamp(1rem, 2.2vw, 1.5rem) !important;
+  }
+  .calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\/8 {
+    min-height: clamp(78px, 15vh, 112px);
+    padding: 0.65rem 0.9rem;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .calculator-shell .calculator-left-column > section:first-child .sc360-marquee {
+    min-height: 34px;
+    height: 34px;
+  }
+  .calculator-shell .calculator-left-column > section:first-child .sc360-marquee > span {
+    font-size: 1rem !important;
+  }
+  .calculator-shell .calculator-left-column > section:first-child .rounded-2xl.bg-emerald-500\/8 {
+    min-height: 72px;
+  }
+}
