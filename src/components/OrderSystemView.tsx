@@ -88,12 +88,15 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
   }, [childOverlayOpen, onHasOpenOverlayChange]);
 
   const TABS: Array<{
-    id: OrderSubTab;
+    id: OrderSubTab | 'label_designer';
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     { id: 'quick_print', label: 'พิมพ์ด่วน!', icon: Zap },
     { id: 'builder', label: 'สร้างออเดอร์', icon: PlusCircle },
+    ...(onSwitchToLabelDesigner
+      ? [{ id: 'label_designer' as const, label: 'ใบปะหน้าพร้อมพิมพ์', icon: Sticker }]
+      : []),
     { id: 'history', label: 'ประวัติออเดอร์', icon: HistoryIcon },
     { id: 'receipts', label: 'ใบเสร็จออเดอร์', icon: Receipt },
   ];
@@ -217,15 +220,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
           >
             <span>{connectedPrinter ? `เครื่องพิมพ์: ${connectedPrinter.deviceName}` : 'ตั้งค่าเครื่องพิมพ์'}</span>
           </button>
-          {onSwitchToLabelDesigner && (
-            <button
-              type="button"
-              onClick={onSwitchToLabelDesigner}
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
-            >
-              <Sticker className="h-3.5 w-3.5 text-emerald-600" /> ออกแบบป้ายสินค้า
-            </button>
-          )}
+
         </div>
         {subTab === 'printer' && (
           <ThermalPrinterSettingsPanel
@@ -248,7 +243,7 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
       {/* Main order navigation moved to the bottom for easier access.
           GF/GM quick-print selector is now the first control under the header. */}
       <nav aria-label="เมนูออเดอร์" className="order-system-bottom-nav mt-4 sticky bottom-0 z-10 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md p-1.5 shadow-lg">
-        <div className="grid grid-cols-4 gap-1">
+        <div className={`grid ${TABS.length === 5 ? 'grid-cols-5' : 'grid-cols-4'} gap-1`}>
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -259,6 +254,10 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
                 aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setChildOverlayOpen(false);
+                  if (t.id === 'label_designer') {
+                    onSwitchToLabelDesigner?.();
+                    return;
+                  }
                   setSubTab(t.id);
                 }}
                 className={`min-h-[46px] min-w-0 flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[10px] sm:text-xs font-extrabold transition-colors ${
