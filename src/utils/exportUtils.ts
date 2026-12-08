@@ -5,6 +5,7 @@ import { AppSettings, BackupPayload, PaymentMethod, TransactionRecord } from '..
 import { ThermalPrinterProfile } from '../types/printer';
 import { formatTHB } from './calculatorEngine';
 import { formatPromptPayDisplay } from './promptPay';
+import { exportAndSaveFile, exportJsPdfDocument } from './thermalRenderer';
 
 export function formatThaiDateTime(iso: string): string {
   try {
@@ -75,14 +76,9 @@ export function formatPaymentMethodThai(method: PaymentMethod): string {
 }
 
 export function triggerFileDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  void exportAndSaveFile(blob, filename, blob.type || 'application/octet-stream').catch((error) => {
+    console.error('Export failed:', error);
+  });
 }
 
 /**
@@ -1341,10 +1337,10 @@ function renderHistoryPageCanvas(options: {
   return canvas;
 }
 
-export function exportTransactionsToPDF(
+export async function exportTransactionsToPDF(
   transactions: TransactionRecord[],
   filterLabel = 'รายการทั้งหมด'
-): void {
+): Promise<void> {
   const rowsPerPage = 22;
   const chunks: TransactionRecord[][] = [];
   for (let i = 0; i < transactions.length; i += rowsPerPage) {
@@ -1381,7 +1377,7 @@ export function exportTransactionsToPDF(
   });
 
   const dateStamp = new Date().toISOString().slice(0, 10);
-  doc.save(`smart-cashier-360-history-${dateStamp}.pdf`);
+  await exportJsPdfDocument(doc, `smart-cashier-360-history-${dateStamp}.pdf`);
 }
 
 export async function exportTransactionsToPNG(
