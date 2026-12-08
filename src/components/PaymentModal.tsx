@@ -519,6 +519,34 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             {formatPromptPayDisplay(targetValidation.sanitized)}
           </p>
 
+          {/* Customer announcement marquee: show only on the full-screen QR display. */}
+          {settings.marqueeEnabled && settings.marqueeText?.trim() && (
+            <div
+              className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : settings.marqueeBlinkMode === 'box' ? 'sc360-marquee-box-blink' : ''} mt-3 w-full max-w-sm overflow-hidden rounded-xl border border-slate-200`}
+              role="status"
+              aria-label="ข้อความประชาสัมพันธ์"
+              style={{
+                color: settings.marqueeTextColor,
+                backgroundColor: settings.marqueeBackgroundColor,
+                fontSize: `${settings.marqueeFontSize}px`,
+                height: `${Math.max(42, Math.min(120, Math.round(settings.marqueeFontSize * 1.45 + 12)))}px`,
+                minHeight: `${Math.max(42, Math.min(120, Math.round(settings.marqueeFontSize * 1.45 + 12)))}px`,
+              }}
+            >
+              <span
+                className="font-bold"
+                style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}
+              >
+                <span
+                  className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''}
+                  style={{ fontSize: `${settings.marqueeFontSize}px`, lineHeight: 1.05 }}
+                >
+                  {settings.marqueeText}
+                </span>
+              </span>
+            </div>
+          )}
+
           <div className="mt-3.5 w-full max-w-sm rounded-2xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-[11px] sm:text-xs space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1 text-slate-500 font-semibold shrink-0">
