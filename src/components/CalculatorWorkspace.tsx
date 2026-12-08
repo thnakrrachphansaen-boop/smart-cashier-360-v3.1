@@ -302,7 +302,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
 
             {settings.marqueeEnabled && settings.marqueeText.trim() && (
               <div
-                className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : ''}`} 
+                className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : settings.marqueeBlinkMode === 'box' ? 'sc360-marquee-box-blink' : ''}`} 
                 role="status"
                 aria-label="ข้อความประชาสัมพันธ์"
                 style={{
@@ -346,7 +346,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                       onClick={() => setShowOptions((v) => !v)}
                       aria-label="ตั้งค่าส่วนลด"
                       aria-pressed={showOptions}
-                      className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                      className={`inline-flex min-h-[24px] items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition-colors whitespace-nowrap ${
                         summary.discountAmount > 0 || showOptions
                           ? 'bg-amber-500 text-white'
                           : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
@@ -361,7 +361,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                       type="button"
                       onClick={() => setVatEnabled(!vatEnabled)}
                       aria-pressed={vatEnabled}
-                      className={`min-h-[30px] rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${vatEnabled ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}
+                      className={`min-h-[24px] rounded-md px-2 py-0.5 text-[10px] font-bold transition-colors whitespace-nowrap ${vatEnabled ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}
                     >
                       VAT 7% {vatEnabled ? 'เปิด' : 'ปิด'}
                     </button>
