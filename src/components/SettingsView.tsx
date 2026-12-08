@@ -54,6 +54,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const [shopName, setShopName] = useState<string>(settings.shopName);
   const [shopPhone, setShopPhone] = useState<string>(settings.shopPhone || '');
+  const [promptPayAccountName, setPromptPayAccountName] = useState<string>(settings.promptPayAccountName || '');
   const [promptPayType, setPromptPayType] = useState<PromptPayType>(settings.promptPayType || 'mobile');
   const [promptPayNumber, setPromptPayNumber] = useState<string>(settings.promptPayNumber);
   const [defaultVat, setDefaultVat] = useState<boolean>(settings.defaultVatEnabled);
@@ -66,6 +67,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   useEffect(() => {
     setShopName(settings.shopName);
     setShopPhone(settings.shopPhone || '');
+    setPromptPayAccountName(settings.promptPayAccountName || '');
     setPromptPayType(settings.promptPayType || 'mobile');
     setPromptPayNumber(settings.promptPayNumber);
     setDefaultVat(settings.defaultVatEnabled);
@@ -100,6 +102,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         ...settings,
         shopName: shopName.trim() || 'ร้านค้าของฉัน',
         shopPhone: cleanedShopPhone,
+        promptPayAccountName: promptPayAccountName.trim(),
         promptPayType,
         promptPayNumber: check.sanitized,
         defaultVatEnabled: defaultVat,
@@ -110,6 +113,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         ...settings,
         shopName: shopName.trim() || 'ร้านค้าของฉัน',
         shopPhone: cleanedShopPhone,
+        promptPayAccountName: promptPayAccountName.trim(),
         promptPayType,
         promptPayNumber: '',
         defaultVatEnabled: defaultVat,
@@ -478,6 +482,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
+        <div>
+          <label htmlFor="settings-promptpay-account-name" className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+            ชื่อบัญชีรับเงิน (แสดงบนหน้าจอ QR)
+          </label>
+          <input
+            id="settings-promptpay-account-name"
+            type="text"
+            maxLength={60}
+            value={promptPayAccountName}
+            onChange={(e) => setPromptPayAccountName(e.target.value)}
+            placeholder="เช่น ชื่อเจ้าของบัญชี"
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1120] px-3.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">เป็นชื่อแสดงประกอบ QR เท่านั้น ไม่ได้เปลี่ยนชื่อเจ้าของบัญชีที่ธนาคารใช้ยืนยัน</p>
+        </div>
+
         {/* PromptPay Type Selection (BUG 12) */}
         <div className="space-y-2">
           <span className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -573,6 +593,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="font-bold text-slate-700 dark:text-slate-200">ข้อมูลที่บันทึกไว้ปัจจุบัน</div>
           <div className="text-slate-600 dark:text-slate-400">
             ร้าน: <strong className="text-slate-900 dark:text-white">{settings.shopName}</strong>
+            {settings.promptPayAccountName ? ` · ชื่อบัญชีรับเงิน ${settings.promptPayAccountName}` : ''}
             {settings.shopPhone ? ` · โทร ${settings.shopPhone}` : ''}
           </div>
           <div className="text-slate-600 dark:text-slate-400">
