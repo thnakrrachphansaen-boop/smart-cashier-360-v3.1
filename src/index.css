@@ -111,3 +111,17 @@
 }
 
 /* CI validation checkpoint: UI scale and density settings */
+
+ 
+/* Global overlay contract: dialogs and full-screen sheets always sit above mobile navigation. */
+#root [role="dialog"],
+#root [class*="fixed"][class*="inset-0"] {
+  z-index: 60 !important;
+}
+
+/* Keep the last controls/content rows clear of the card edge and Android gesture area. */
+#root [class*="fixed"][class*="inset-0"] > div:last-child,
+#root [role="dialog"] > div:last-child {
+  padding-block-end: max(16px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  box-sizing: border-box;
+}
