@@ -337,7 +337,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setConfirmDeleteId(selectedTx.id)
+                  onClick={() => setConfirmDeleteId(selectedTx.id)}
                   className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 px-4 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
                 >
                   <Trash2 className="h-4 w-4" />
