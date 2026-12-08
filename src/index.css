@@ -1316,3 +1316,8 @@ html { font-size: 16px !important; }
     max-height: calc(100dvh - 1rem);
   }
 }
+
+
+/* Optional blinking effect runs on the marquee viewport while the text keeps moving. */
+.sc360-marquee-blink { animation: sc360-marquee-blink 0.9s steps(2, end) infinite; }
+@keyframes sc360-marquee-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.22; } }
