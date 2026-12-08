@@ -309,10 +309,13 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                   color: settings.marqueeTextColor,
                   backgroundColor: settings.marqueeBackgroundColor,
                   fontSize: `${settings.marqueeFontSize}px`,
+                  height: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`,
+                  minHeight: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`,
+                  paddingInline: '0.85rem',
                 }}
               >
                 <span style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}>
-                  <span className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''}>{settings.marqueeText}</span>
+                  <span className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''} style={{ fontSize: `${settings.marqueeFontSize}px`, lineHeight: 1.05 }}>{settings.marqueeText}</span>
                 </span>
               </div>
             )}
