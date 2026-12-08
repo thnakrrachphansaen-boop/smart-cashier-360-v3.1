@@ -202,36 +202,6 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
       )}
 
 
-      {/* Main order navigation moved to the bottom for easier access.
-          GF/GM quick-print selector is now the first control under the header. */}
-      <nav aria-label="เมนูออเดอร์" className="order-system-bottom-nav mt-4 sticky bottom-0 z-10 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md p-1.5 shadow-lg">
-        <div className="grid grid-cols-4 gap-1">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const active = subTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => {
-                  setChildOverlayOpen(false);
-                  setSubTab(t.id);
-                }}
-                className={`min-h-[46px] min-w-0 flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[10px] sm:text-xs font-extrabold transition-colors ${
-                  active
-                    ? 'bg-[#065F46] text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="leading-tight text-center">{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
       {/* ตั้งค่าและเครื่องมือรองอยู่ล่างสุด เพื่อให้เข้าถึงการพิมพ์ด่วนก่อน */}
       <div className="mt-5 border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
         <div className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">การตั้งค่าและเครื่องมือเพิ่มเติม</div>
@@ -275,6 +245,36 @@ export const OrderSystemView: React.FC<OrderSystemViewProps> = ({
           />
         )}
       </div>
+      {/* Main order navigation moved to the bottom for easier access.
+          GF/GM quick-print selector is now the first control under the header. */}
+      <nav aria-label="เมนูออเดอร์" className="order-system-bottom-nav mt-4 sticky bottom-0 z-10 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md p-1.5 shadow-lg">
+        <div className="grid grid-cols-4 gap-1">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const active = subTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  setChildOverlayOpen(false);
+                  setSubTab(t.id);
+                }}
+                className={`min-h-[46px] min-w-0 flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[10px] sm:text-xs font-extrabold transition-colors ${
+                  active
+                    ? 'bg-[#065F46] text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="leading-tight text-center">{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
     </div>
   );
 };
