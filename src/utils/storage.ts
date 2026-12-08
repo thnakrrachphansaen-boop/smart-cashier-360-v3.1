@@ -129,14 +129,14 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
     showVatControl: raw?.showVatControl !== false,
     marqueeEnabled: raw?.marqueeEnabled !== false,
     marqueeText: typeof raw?.marqueeText === 'string' ? raw.marqueeText : DEFAULT_SETTINGS.marqueeText,
-    marqueeFontSize: Number.isFinite(raw?.marqueeFontSize) ? Math.min(32, Math.max(10, Number(raw?.marqueeFontSize))) : DEFAULT_SETTINGS.marqueeFontSize,
+    marqueeFontSize: Number.isFinite(raw?.marqueeFontSize) ? Math.min(96, Math.max(10, Number(raw?.marqueeFontSize))) : DEFAULT_SETTINGS.marqueeFontSize,
     marqueeTextColor: typeof raw?.marqueeTextColor === 'string' ? raw.marqueeTextColor : DEFAULT_SETTINGS.marqueeTextColor,
     marqueeBackgroundColor: typeof raw?.marqueeBackgroundColor === 'string' ? raw.marqueeBackgroundColor : DEFAULT_SETTINGS.marqueeBackgroundColor,
     marqueeSpeed: Number.isFinite(raw?.marqueeSpeed) ? Math.min(120, Math.max(5, Number(raw?.marqueeSpeed))) : DEFAULT_SETTINGS.marqueeSpeed,
     marqueeDirection: raw?.marqueeDirection === 'right' || raw?.marqueeDirection === 'up' || raw?.marqueeDirection === 'down' ? raw.marqueeDirection : 'left',
     marqueeLoop: raw?.marqueeLoop !== false,
     marqueeBlinkMode:
-      raw?.marqueeBlinkMode === 'border' || raw?.marqueeBlinkMode === 'text' || raw?.marqueeBlinkMode === 'none'
+      raw?.marqueeBlinkMode === 'border' || raw?.marqueeBlinkMode === 'box' || raw?.marqueeBlinkMode === 'text' || raw?.marqueeBlinkMode === 'none'
         ? raw.marqueeBlinkMode
         : raw?.marqueeBlink === true
           ? 'text'
