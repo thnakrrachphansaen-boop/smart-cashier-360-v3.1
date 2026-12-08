@@ -246,6 +246,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   if (!isOpen) return null;
 
   const scanDateTime = formatScanDateTime(scanNow);
+  // The announcement is intentionally active only after the customer opens the full-screen QR.
+  // This also supports mixed cash + QR because activeQrAmount is the remaining QR balance.
+  const showFullscreenQrAnnouncement =
+    qrViewMode === 'fullscreen' &&
+    (method === 'qr' || method === 'mixed') &&
+    settings.marqueeEnabled &&
+    Boolean(settings.marqueeText?.trim());
 
   const handleSavePhone = async () => {
     if (!targetValidation.valid) {
@@ -519,9 +526,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             {formatPromptPayDisplay(targetValidation.sanitized)}
           </p>
 
-          {/* Customer announcement marquee: show only on the full-screen QR display. */}
-          {settings.marqueeEnabled && settings.marqueeText?.trim() && (
+          {/* Only mount the marquee after the user explicitly opens full-screen QR. */}
+          {showFullscreenQrAnnouncement && (
             <div
+              key={`qr-announcement-${transactionRefNo}-${settings.marqueeDirection}`}
               className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : settings.marqueeBlinkMode === 'box' ? 'sc360-marquee-box-blink' : ''} mt-3 w-full max-w-sm overflow-hidden rounded-xl border border-slate-200`}
               role="status"
               aria-label="ข้อความประชาสัมพันธ์"
@@ -529,13 +537,16 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 color: settings.marqueeTextColor,
                 backgroundColor: settings.marqueeBackgroundColor,
                 fontSize: `${settings.marqueeFontSize}px`,
-                height: `${Math.max(42, Math.min(120, Math.round(settings.marqueeFontSize * 1.45 + 12)))}px`,
-                minHeight: `${Math.max(42, Math.min(120, Math.round(settings.marqueeFontSize * 1.45 + 12)))}px`,
+                height: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`,
+                minHeight: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`,
               }}
             >
               <span
                 className="font-bold"
-                style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}
+                style={{
+                  animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s`,
+                  animationPlayState: 'running',
+                }}
               >
                 <span
                   className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''}
