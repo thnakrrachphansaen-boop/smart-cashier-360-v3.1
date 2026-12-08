@@ -318,8 +318,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="space-y-1 text-xs font-semibold">
             <span className="flex items-center justify-between"><span>ขนาดตัวอักษร</span><strong>{settings.marqueeFontSize}px</strong></span>
-            <input type="range" min="10" max="48" step="1" value={Math.min(48, settings.marqueeFontSize)} onChange={(e) => void onSaveSettings({ ...settings, marqueeFontSize: Number(e.target.value) })} className="w-full accent-emerald-500" />
-            <span className="flex justify-between text-[10px] text-slate-500"><span>เล็ก 10px</span><span>ใหญ่ 48px</span></span>
+            <input type="range" min="10" max="96" step="1" value={Math.min(96, Math.max(10, settings.marqueeFontSize))} onChange={(e) => void onSaveSettings({ ...settings, marqueeFontSize: Number(e.target.value) })} className="w-full accent-emerald-500" />
+            <span className="flex justify-between text-[10px] text-slate-500"><span>เล็ก 10px</span><span>ใหญ่ 96px</span></span>
           </label>
           <label className="space-y-1 text-xs font-semibold">
             <span className="flex items-center justify-between"><span>ความเร็วข้อความวิ่ง</span><strong>{Math.min(120, settings.marqueeSpeed)}/120</strong></span>
@@ -354,9 +354,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <option value="text">ข้อความกระพริบ</option>
           </select>
         </label>
-        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : ''} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: settings.marqueeDirection === 'up' || settings.marqueeDirection === 'down' ? '64px' : '48px' }}>
+        <div className={`sc360-marquee sc360-marquee-${settings.marqueeDirection} ${settings.marqueeLoop ? 'sc360-marquee-loop' : 'sc360-marquee-once'} ${settings.marqueeBlinkMode === 'border' ? 'sc360-marquee-border-blink' : ''} border border-slate-300 dark:border-slate-700`} role="status" aria-label="ตัวอย่างข้อความประชาสัมพันธ์" style={{ color: settings.marqueeTextColor, backgroundColor: settings.marqueeBackgroundColor, fontSize: `${settings.marqueeFontSize}px`, height: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px`, minHeight: `${Math.max(48, Math.min(160, Math.round(settings.marqueeFontSize * 1.55 + 16)))}px` }}>
           <span className="font-bold" style={{ animationDuration: `${Math.max(5, 125 - Math.min(120, settings.marqueeSpeed))}s` }}>
-            <span className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
+            <span className={settings.marqueeBlinkMode === 'text' ? 'sc360-marquee-text-blink' : ''} style={{ fontSize: `${settings.marqueeFontSize}px`, lineHeight: 1.05 }}>{settings.marqueeText || 'ตัวอย่างข้อความประชาสัมพันธ์'}</span>
           </span>
         </div>
         <p className="text-[11px] text-slate-500 dark:text-slate-400">ปรับค่าแล้วบันทึกอัตโนมัติ · เลือกได้ว่าจะให้กรอบหรือข้อความกระพริบ</p>
