@@ -5,6 +5,16 @@ import { roundMoney } from './calculatorEngine';
 import { playCalcSound } from './soundEffects';
 
 const LS_VOICE_ENABLED_KEY = 'sc360_voice_enabled_v1';
+const LS_VOICE_VOLUME_KEY = 'voiceVolume';
+
+let globalVoiceVolume = (() => {
+  try {
+    const stored = localStorage.getItem(LS_VOICE_VOLUME_KEY);
+    if (stored === null) return 100;
+    const value = Number(stored);
+    return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 100;
+  } catch { return 100; }
+})();
 
 interface VoiceSelection {
   voice: SpeechSynthesisVoice | null;
@@ -23,6 +33,15 @@ const announcedKeys = new Map<string, number>();
 
 export function setGlobalVoiceEnabled(enabled: boolean): void {
   globalVoiceEnabled = enabled;
+}
+
+export function getVoiceVolume(): number {
+  return globalVoiceVolume;
+}
+
+export function setVoiceVolume(value: number): void {
+  globalVoiceVolume = Math.max(0, Math.min(100, Math.round(value)));
+  try { localStorage.setItem(LS_VOICE_VOLUME_KEY, String(globalVoiceVolume)); } catch { /* storage unavailable */ }
 }
 
 export function isGlobalVoiceEnabled(): boolean {
@@ -172,7 +191,7 @@ async function speakViaWebSpeech(text: string): Promise<boolean> {
           }
           utterance.pitch = isKnownMale ? 0.98 : 0.95;
           utterance.rate = 1.0;
-          utterance.volume = 1.0;
+          utterance.volume = globalVoiceVolume / 100;
 
           utterance.onend = () => {
             if (activeUtterance === utterance) activeUtterance = null;
@@ -207,7 +226,7 @@ async function speakViaWebSpeech(text: string): Promise<boolean> {
 }
 
 export async function speakThaiText(text: string, enabled: boolean = globalVoiceEnabled): Promise<void> {
-  if (!enabled || !text.trim()) return;
+  if (!enabled || !globalVoiceEnabled || globalVoiceVolume <= 0 || !text.trim()) return;
 
   if (Capacitor.isNativePlatform()) {
     try {
@@ -217,7 +236,7 @@ export async function speakThaiText(text: string, enabled: boolean = globalVoice
         lang: 'th-TH',
         rate: 1.0,
         pitch: 1.0,
-        volume: 1.0,
+        volume: globalVoiceVolume / 100,
       });
       return;
     } catch {
@@ -225,10 +244,7 @@ export async function speakThaiText(text: string, enabled: boolean = globalVoice
     }
   }
 
-  const spoken = await speakViaWebSpeech(text);
-  if (!spoken) {
-    playCalcSound('paymentSuccess', true);
-  }
+  await speakViaWebSpeech(text);
 }
 
 /**
@@ -241,7 +257,7 @@ export async function announcePaymentCompleted(options: {
   changeAmount?: number;
   enabled?: boolean;
 }): Promise<void> {
-  const isEnabled = options.enabled ?? globalVoiceEnabled;
+  const isEnabled = (options.enabled ?? globalVoiceEnabled) && globalVoiceEnabled && globalVoiceVolume > 0;
   if (!isEnabled) return;
 
   const now = Date.now();
@@ -258,7 +274,10 @@ export async function announcePaymentCompleted(options: {
     }
   }
 
-  playCalcSound('paymentSuccess', true);
+  const { playPaymentSuccessChime, setGlobalVoiceChimeEnabled } = await import('./soundEffects');
+  setGlobalVoiceChimeEnabled(true);
+  playPaymentSuccessChime(globalVoiceVolume / 100);
+  await new Promise((resolve) => setTimeout(resolve, 230));
   const text = buildPaymentAnnouncementText({
     method: options.method,
     netTotal: options.netTotal,
