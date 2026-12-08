@@ -12,6 +12,7 @@ const LS_SETTINGS_KEY = 'sc360_settings_v1';
 export const DEFAULT_SETTINGS: AppSettings = {
   shopName: 'ร้านค้าของฉัน',
   shopPhone: '',
+  promptPayAccountName: '',
   promptPayType: 'mobile',
   promptPayNumber: '',
   defaultVatEnabled: false,
@@ -116,6 +117,7 @@ function normalizeSettings(raw?: Partial<AppSettings> | null): AppSettings {
         ? raw.shopName
         : DEFAULT_SETTINGS.shopName,
     shopPhone: typeof raw?.shopPhone === 'string' ? raw.shopPhone : '',
+    promptPayAccountName: typeof raw?.promptPayAccountName === 'string' ? raw.promptPayAccountName : '',
     promptPayType: inferredType,
     promptPayNumber: promptPayNum,
     defaultVatEnabled: Boolean(raw?.defaultVatEnabled),
@@ -400,6 +402,7 @@ export function validateBackupPayload(raw: unknown): {
   const settings = normalizeSettings({
     shopName: typeof rawSettings.shopName === 'string' ? rawSettings.shopName : DEFAULT_SETTINGS.shopName,
     shopPhone: typeof rawSettings.shopPhone === 'string' ? rawSettings.shopPhone : '',
+    promptPayAccountName: typeof rawSettings.promptPayAccountName === 'string' ? rawSettings.promptPayAccountName : '',
     promptPayType:
       rawSettings.promptPayType === 'national_id' || rawSettings.promptPayType === 'mobile'
         ? rawSettings.promptPayType
