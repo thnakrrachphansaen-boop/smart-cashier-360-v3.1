@@ -125,3 +125,181 @@
   padding-block-end: max(16px, calc(env(safe-area-inset-bottom, 0px) + 16px));
   box-sizing: border-box;
 }
+
+
+/* =========================================================
+   SMART CASHIER 360 — responsive orientation + safe-area
+   Portrait keeps finger-friendly keys; landscape uses compact,
+   non-compressing rows and scrolls the calculator column if needed.
+   ========================================================= */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  body {
+    overflow: hidden;
+  }
+}
+
+.app-shell {
+  min-height: 100dvh;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+}
+
+.top-overlay-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline-start: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.5rem, env(safe-area-inset-right, 0px));
+}
+
+.content-scroll-under-bar {
+  min-height: 0;
+  box-sizing: border-box;
+  padding-inline-start: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.5rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.calculator-workspace-layout {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.calculator-left-column,
+.calculator-right-column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.calculator-keypad {
+  min-width: 0;
+}
+
+.calculator-keypad > button {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding-block: 0.25rem;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .calculator-workspace-layout {
+    display: grid !important;
+    grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.15fr);
+    align-items: stretch;
+    gap: clamp(0.5rem, 1.2vw, 1rem);
+    min-height: 100%;
+    height: 100%;
+  }
+
+  .calculator-left-column {
+    grid-column: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .calculator-right-column {
+    grid-column: 2;
+    min-height: 0;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .calculator-right-column > section {
+    flex: 1 0 auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .calculator-keypad {
+    flex: 1 0 auto;
+    grid-template-rows: repeat(5, minmax(clamp(36px, 7.5vh, 52px), 1fr));
+    gap: clamp(0.3rem, 0.8vh, 0.55rem);
+    min-height: calc(5 * clamp(36px, 7.5vh, 52px) + 4 * clamp(0.3rem, 0.8vh, 0.55rem));
+  }
+
+  .calculator-keypad > button {
+    min-height: clamp(36px, 7.5vh, 52px);
+    line-height: 1.1;
+    padding-block: 0.15rem;
+    font-size: clamp(0.95rem, 2.8vh, 2.1rem);
+  }
+
+  .calculator-keypad > button[data-haptic="operator"] {
+    font-size: clamp(0.9rem, 2.5vh, 1.25rem);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 759px) {
+  .calculator-workspace-layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    grid-column: auto;
+  }
+}
+
+@media (orientation: portrait) {
+  .calculator-workspace-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .calculator-left-column,
+  .calculator-right-column {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .calculator-keypad {
+    grid-template-rows: repeat(5, minmax(54px, 1fr));
+  }
+
+  .calculator-keypad > button {
+    min-height: 54px;
+    line-height: 1.1;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .calculator-workspace-layout {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .calculator-left-column {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .calculator-right-column {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+}
