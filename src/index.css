@@ -109,3 +109,5 @@
 .app-shell [class~="space-y-4"] > :not(:last-child) {
   margin-block-end: var(--layout-gap) !important;
 }
+
+/* CI validation checkpoint: UI scale and density settings */
