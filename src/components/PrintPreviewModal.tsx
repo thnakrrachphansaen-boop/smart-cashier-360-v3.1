@@ -112,6 +112,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
     setIsRendering(true);
     (async () => {
       try {
+        if (document.fonts?.ready) await document.fonts.ready;
         const src = await buildSourceCanvas(activeProfile);
         if (cancelled) return;
         const composed = composeCanvasForThermalProfile(src, activeProfile, 16);
@@ -248,7 +249,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
         );
       }
       triggerHaptic('success');
-      setFeedback({ type: 'ok', text: `ส่งออก ${fmt.toUpperCase()} เรียบร้อยแล้ว` });
+      setFeedback({ type: 'ok', text: `บันทึกไฟล์สำเร็จ: ${cleanName}.${fmt}` });
       onPrintedSuccess?.(activeProfile, copies, fmt);
     } catch (err) {
       setFeedback({
