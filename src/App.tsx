@@ -47,6 +47,7 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [exportToast, setExportToast] = useState<string>('');
 
   // Active Calculator Bill State
   const [items, setItems] = useState<BillItem[]>([]);
@@ -84,6 +85,17 @@ export default function App() {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const onExportToast = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      if (!detail?.message) return;
+      setExportToast(detail.message);
+      window.setTimeout(() => setExportToast(''), 3500);
+    };
+    window.addEventListener('sc360:export-toast', onExportToast);
+    return () => window.removeEventListener('sc360:export-toast', onExportToast);
   }, []);
 
   // Keep Android system status bar visible above the app content.
@@ -356,8 +368,13 @@ export default function App() {
   ];
 
   return (
-    <div className="app-shell h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
+    <div className="app-shell w-full flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
       <OfflineBanner />
+      {exportToast && (
+        <div role="status" aria-live="polite" className="fixed top-3 left-1/2 z-[100] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2 text-center text-xs font-bold text-white shadow-xl">
+          {exportToast}
+        </div>
+      )}
 
       {/* Desktop/Landscape Navigation Bar only (Mobile portrait top bar removed cleanly) */}
       <header className="top-overlay-bar hidden md:block landscape:block shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-[#0B1120]/90 backdrop-blur-md">
