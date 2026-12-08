@@ -189,63 +189,51 @@ export function composeCanvasForThermalProfile(
   return { canvas: out, dims, clippedWarning };
 }
 
-// Shared delivery path for GrabFood/GrabMart exports and other generated print files.
-async function saveExportedFile(blob: Blob, fileName: string, mimeType: string = blob.type): Promise<void> {
-  const safeName = fileName.replace(/[\\/:*?"<>|]+/g, '-');
+// Shared file delivery used by every export/share action in the app.
+function safeExportName(filename: string): string {
+  return filename.replace(/[\\/:*?"<>|]+/g, '-');
+}
 
-  // Android APK: save the generated document in the app cache and open
-  // the native share sheet so the user can save, print, or send the file.
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('อ่านข้อมูลไฟล์เพื่อบันทึกไม่สำเร็จ'));
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const comma = dataUrl.indexOf(',');
+      if (comma < 0) reject(new Error('แปลงไฟล์เป็น Base64 ไม่สำเร็จ'));
+      else resolve(dataUrl.slice(comma + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function announceExport(message: string): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('sc360:export-toast', { detail: { message } }));
+  }
+}
+
+export async function exportAndSaveFile(
+  blob: Blob,
+  filename: string,
+  mimeType: string = blob.type || 'application/octet-stream'
+): Promise<void> {
+  if (!blob || blob.size === 0) throw new Error('ไฟล์ว่าง ไม่สามารถบันทึกได้');
+  const safeName = safeExportName(filename);
   if (Capacitor.isNativePlatform()) {
-    try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('อ่านข้อมูลไฟล์เพื่อบันทึกไม่สำเร็จ'));
-        reader.onload = () => {
-          const result = String(reader.result || '');
-          const comma = result.indexOf(',');
-          if (comma < 0) reject(new Error('แปลงไฟล์เป็น Base64 ไม่สำเร็จ'));
-          else resolve(result.slice(comma + 1));
-        };
-        reader.readAsDataURL(blob);
-      });
-
-      await Filesystem.writeFile({
-        path: safeName,
-        data: base64,
-        directory: Directory.Documents,
-        recursive: true,
-      });
-      const saved = await Filesystem.getUri({ directory: Directory.Documents, path: safeName });
-      await Share.share({
-        title: safeName,
-        text: 'เอกสารพร้อมพิมพ์จาก SMART CASHIER 360',
-        files: [saved.uri],
-        dialogTitle: 'บันทึกหรือแชร์เอกสาร',
-      });
-      return;
-    } catch (nativeError) {
-      // Continue to the browser delivery methods below. This is useful on
-      // WebViews where the native share provider is unavailable or restricted.
-      console.warn('Native file sharing failed; trying browser delivery.', nativeError);
-    }
-  }
-
-  // Android Chrome and supported PWAs can share the generated file directly.
-  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-    const file = new File([blob], safeName, {
-      type: mimeType || blob.type || 'application/octet-stream',
+    await Filesystem.requestPermissions().catch(() => undefined);
+    await Filesystem.writeFile({
+      path: safeName,
+      data: await blobToBase64(blob),
+      directory: Directory.Documents,
+      recursive: true,
     });
-    const shareData: ShareData = { title: safeName, files: [file] };
-    const canShareFiles =
-      typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
-    if (canShareFiles) {
-      await navigator.share(shareData);
-      return;
-    }
+    announceExport(`บันทึก ${safeName} แล้วใน Documents`);
+    return;
   }
 
-  // Standard browser download fallback.
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = safeName;
@@ -254,7 +242,44 @@ async function saveExportedFile(blob: Blob, fileName: string, mimeType: string =
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+  announceExport(`เริ่มดาวน์โหลด ${safeName}`);
+}
+
+export async function shareExportedFile(
+  blob: Blob,
+  filename: string,
+  title: string
+): Promise<void> {
+  if (!blob || blob.size === 0) throw new Error('ไฟล์ว่าง ไม่สามารถแชร์ได้');
+  const safeName = safeExportName(filename);
+  if (Capacitor.isNativePlatform()) {
+    const cachePath = `share/${safeName}`;
+    await Filesystem.writeFile({
+      path: cachePath,
+      data: await blobToBase64(blob),
+      directory: Directory.Cache,
+      recursive: true,
+    });
+    const fileUri = await Filesystem.getUri({ directory: Directory.Cache, path: cachePath });
+    await Share.share({
+      title,
+      text: title,
+      files: [fileUri.uri],
+      dialogTitle: 'แชร์ไฟล์',
+    });
+    return;
+  }
+
+  const file = new File([blob], safeName, { type: blob.type || 'application/octet-stream' });
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const shareData: ShareData = { files: [file], title, text: title };
+    if (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })) {
+      await navigator.share(shareData);
+      return;
+    }
+  }
+  await exportAndSaveFile(blob, safeName, file.type);
 }
 
 export async function exportComposedCanvasAsPNG(
