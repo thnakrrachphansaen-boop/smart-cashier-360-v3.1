@@ -674,6 +674,7 @@
    The calculator tab owns the available viewport; the fixed
    bottom navigation is kept clear and keypad rows always fit.
    ========================================================= */
+:root { --ui-scale: 1 !important; }
 html, body, #root { min-width: 0; }
 html { font-size: 16px !important; }
 .app-shell.calculator-shell {
@@ -720,7 +721,7 @@ html { font-size: 16px !important; }
   margin-top: 0.35rem;
 }
 .calculator-shell .calculator-left-column > section:first-child .my-2,
-.calculator-shell .calculator-left-column > section:first-child .sm\\:my-3 {
+.calculator-shell .calculator-left-column > section:first-child {
   margin-top: 0.35rem;
   margin-bottom: 0.35rem;
 }
