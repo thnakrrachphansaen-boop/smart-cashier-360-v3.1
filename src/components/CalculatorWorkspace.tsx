@@ -329,7 +329,7 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
             </div>
 
             {/* Dominant Net Total - Enlarged for high-contrast visibility */}
-            <div className="my-2 sm:my-3 flex min-w-0 min-h-[112px] sm:min-h-[150px] items-center justify-between gap-2 overflow-hidden rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-3 py-4 sm:px-6 sm:py-5">
+            <div className="my-2 sm:my-3 flex w-full min-w-0 min-h-[96px] sm:min-h-[128px] items-center justify-between gap-2 rounded-2xl bg-emerald-500/8 dark:bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-3 sm:px-5 sm:py-4">
               <span className="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 shrink-0">
                 ฿
               </span>
@@ -337,12 +337,12 @@ export const CalculatorWorkspace: React.FC<CalculatorWorkspaceProps> = ({
                 className="min-w-0 flex-1 text-right leading-[1.05] font-black tracking-tight tabular-nums text-slate-950 dark:text-white"
                 style={{
                   whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
+                  overflow: 'visible',
+                  textOverflow: 'clip',
                   minWidth: 0,
-                  flex: 1,
+                  flexShrink: 0,
                   textAlign: 'right',
-                  fontSize: `clamp(1.35rem, ${formatTHB(summary.netTotal).length > 9 ? '7vw' : '11vw'}, ${formatTHB(summary.netTotal).length > 9 ? '3.25rem' : '5.25rem'})`,
+                  fontSize: `clamp(1rem, ${formatTHB(summary.netTotal).length > 9 ? '3.1vw' : formatTHB(summary.netTotal).length > 6 ? '4.2vw' : '5.5vw'}, 4.2rem)`,
                 }}
               >
                 {formatTHB(summary.netTotal)}
