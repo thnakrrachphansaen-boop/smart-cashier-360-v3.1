@@ -115,3 +115,5 @@ body {
 }
 
 /* CI retrigger: validate the current safe-area and Grab export PR head. */
+
+/* Preserve safe-area geometry while validating global layout density controls */
