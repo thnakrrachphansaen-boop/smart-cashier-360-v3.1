@@ -1,6 +1,6 @@
 {
-  "appId": "com.thanakorn.smartcashier360",
-  "appName": "SMART CASHIER 360",
+  "appId": "com.thanakorn.smartcashier360.green",
+  "appName": "SMART CASHIER 360 NEW",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false
