@@ -1,6 +1,6 @@
 {
-  "appId": "com.thanakorn.smartcashier360",
-  "appName": "SMART CASHIER 360",
+  "appId": "com.thanakorn.smartcashier360.test",
+  "appName": "SMART CASHIER 360 TEST",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false
