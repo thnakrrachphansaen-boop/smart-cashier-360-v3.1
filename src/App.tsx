@@ -341,7 +341,7 @@ export default function App() {
   ];
 
   return (
-    <div className="h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
+    <div className="retail-cashier h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
       <OfflineBanner />
 
       {/* Desktop/Landscape Navigation Bar only (Mobile portrait top bar removed cleanly) */}
@@ -403,7 +403,7 @@ export default function App() {
           <>
             {activeTab === 'calculator' && (
               <>
-                <StoreWelcomeBanner />
+                <StoreWelcomeBanner shopName={settings.shopName} />
                 <CalculatorWorkspace
                 items={items}
                 onAddItem={handleAddItem}
