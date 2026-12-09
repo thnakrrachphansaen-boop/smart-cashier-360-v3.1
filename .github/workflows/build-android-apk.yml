@@ -1,4 +1,4 @@
-name: Build SMART CASHIER 360 APK
+name: Build SMART CASHIER 360 NEW APK
 # Keep APK generation and TypeScript validation in one reproducible Android pipeline.
 # Rebuild trigger for GrabFood/GrabMart native-safe document export fix.
 
@@ -102,8 +102,8 @@ jobs:
             const fs = require("fs");
             const p = "android/app/src/main/res/values/strings.xml";
             let s = fs.readFileSync(p, "utf8");
-            s = s.replace(/<string name="app_name">.*?<\/string>/, "<string name=\"app_name\">SMART CASHIER&#10;360</string>");
-            s = s.replace(/<string name="title_activity_main">.*?<\/string>/, "<string name=\"title_activity_main\">SMART CASHIER 360</string>");
+            s = s.replace(/<string name="app_name">.*?<\/string>/, "<string name=\"app_name\">SMART CASHIER 360 NEW</string>");
+            s = s.replace(/<string name="title_activity_main">.*?<\/string>/, "<string name=\"title_activity_main\">SMART CASHIER 360 NEW</string>");
             fs.writeFileSync(p, s);
           '
 
@@ -116,5 +116,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SMART-CASHIER-360-APK
+          name: SMART-CASHIER-360-NEW-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

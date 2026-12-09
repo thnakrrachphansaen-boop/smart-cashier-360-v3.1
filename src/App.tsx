@@ -94,7 +94,7 @@ export default function App() {
     void StatusBar.show();
     void StatusBar.setOverlaysWebView({ overlay: false });
     void StatusBar.setStyle({ style: isDark ? Style.Light : Style.Dark });
-    void StatusBar.setBackgroundColor({ color: isDark ? '#0B1120' : '#F4F6FA' });
+    void StatusBar.setBackgroundColor({ color: isDark ? '#0B1120' : '#F2F6F3' });
   }, [settings.theme]);
 
   // Sync Dark / Light theme class and <meta name="theme-color">
@@ -107,7 +107,7 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#0B1120' : '#F4F6FA');
+      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#0B1120' : '#F2F6F3');
     }
   }, [settings.theme]);
 
@@ -340,11 +340,11 @@ export default function App() {
   ];
 
   return (
-    <div className="h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
+    <div className="h-dvh w-full overflow-hidden flex flex-col bg-[#F2F6F3] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
       <OfflineBanner />
 
       {/* Desktop/Landscape Navigation Bar only (Mobile portrait top bar removed cleanly) */}
-      <header className="hidden md:block landscape:block shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-[#0B1120]/90 backdrop-blur-md pt-safe">
+      <header className="hidden md:block landscape:block shrink-0 border-b border-emerald-800 bg-[#087443] dark:bg-[#0B1120]/95 backdrop-blur-md pt-safe">
         <div className="mx-auto max-w-6xl px-3 sm:px-6 flex items-center justify-between gap-4 sm:gap-8 h-11 sm:h-12">
           <nav aria-label="เมนูหลัก" className="flex items-center gap-4 lg:gap-6 overflow-x-auto">
             {navItems.map((item) => (
@@ -354,8 +354,8 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`min-h-[36px] px-1 text-sm font-bold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   activeTab === item.id
-                    ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
-                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'border-orange-400 text-white dark:border-orange-400 dark:text-orange-300'
+                    : 'border-transparent text-emerald-50/85 dark:text-slate-400 hover:text-white dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -368,7 +368,7 @@ export default function App() {
               type="button"
               onClick={handleToggleTheme}
               aria-label={settings.theme === 'dark' ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด'}
-              className="flex min-h-[34px] min-w-[34px] items-center justify-center gap-1.5 rounded-xl bg-slate-100 dark:bg-[#141C2F] border border-slate-200 dark:border-slate-800 px-2.5 sm:px-3 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+              className="flex min-h-[34px] min-w-[34px] items-center justify-center gap-1.5 rounded-xl bg-white/10 dark:bg-[#141C2F] border border-white/20 dark:border-slate-800 px-2.5 sm:px-3 text-xs font-bold text-white dark:text-slate-200 hover:bg-white/20 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               {settings.theme === 'dark' ? (
                 <>
@@ -473,7 +473,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Thumb Navigation (< 10% viewport height) */}
       <nav
         aria-label="แถบนำทางมือถือ"
-        className="md:hidden landscape:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe"
+        className="md:hidden landscape:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#087443] dark:bg-[#0B1120]/98 backdrop-blur-md border-t border-emerald-800 dark:border-slate-800 pb-safe"
       >
         <div className="grid grid-cols-6 h-[54px] items-center">
           {navItems.map((item) => {
@@ -486,8 +486,8 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`flex flex-col items-center justify-center min-h-[44px] px-0.5 transition-colors ${
                   active
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-slate-500 dark:text-slate-400'
+                    ? 'text-orange-300 dark:text-emerald-400'
+                    : 'text-emerald-50/80 dark:text-slate-400'
                 }`}
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 2} />
