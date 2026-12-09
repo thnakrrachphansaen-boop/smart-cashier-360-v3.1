@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { BarChart3, Calculator, History, Moon, Settings, ShoppingBag, Sticker, Sun } from 'lucide-react';
 import { CalculatorWorkspace } from './components/CalculatorWorkspace';
+import { StoreWelcomeBanner } from './components/StoreWelcomeBanner';
 import { HistoryView } from './components/HistoryView';
 import { LabelDesignerView } from './components/LabelDesignerView';
 import { OrderSystemView } from './components/OrderSystemView';
@@ -401,7 +402,9 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'calculator' && (
-              <CalculatorWorkspace
+              <>
+                <StoreWelcomeBanner />
+                <CalculatorWorkspace
                 items={items}
                 onAddItem={handleAddItem}
                 onRemoveItem={handleRemoveItem}
@@ -418,7 +421,8 @@ export default function App() {
                 calcSoundEnabled={settings.calcSoundEnabled}
                 theme={settings.theme}
                 onToggleTheme={handleToggleTheme}
-              />
+                />
+              </>
             )}
 
             {activeTab === 'history' && (
