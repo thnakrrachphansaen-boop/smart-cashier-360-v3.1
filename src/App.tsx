@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { BarChart3, Calculator, History, Moon, Settings, ShoppingBag, Sticker, Sun } from 'lucide-react';
 import { CalculatorWorkspace } from './components/CalculatorWorkspace';
+import { StoreWelcomeBanner } from './components/StoreWelcomeBanner';
 import { HistoryView } from './components/HistoryView';
 import { LabelDesignerView } from './components/LabelDesignerView';
 import { OrderSystemView } from './components/OrderSystemView';
@@ -340,7 +341,7 @@ export default function App() {
   ];
 
   return (
-    <div className="h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
+    <div className="retail-cashier h-dvh w-full overflow-hidden flex flex-col bg-[#F4F6FA] dark:bg-[#0B1120] text-slate-900 dark:text-slate-50 transition-colors">
       <OfflineBanner />
 
       {/* Desktop/Landscape Navigation Bar only (Mobile portrait top bar removed cleanly) */}
@@ -401,7 +402,9 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'calculator' && (
-              <CalculatorWorkspace
+              <>
+                <StoreWelcomeBanner shopName={settings.shopName} />
+                <CalculatorWorkspace
                 items={items}
                 onAddItem={handleAddItem}
                 onRemoveItem={handleRemoveItem}
@@ -418,7 +421,8 @@ export default function App() {
                 calcSoundEnabled={settings.calcSoundEnabled}
                 theme={settings.theme}
                 onToggleTheme={handleToggleTheme}
-              />
+                />
+              </>
             )}
 
             {activeTab === 'history' && (

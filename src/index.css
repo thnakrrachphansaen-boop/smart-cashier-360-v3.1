@@ -69,3 +69,75 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Retail cashier visual refresh — visual-only layer; transaction/storage logic is unchanged. */
+.retail-cashier {
+  --retail-green: #16834a;
+  --retail-green-dark: #11683b;
+  --retail-red: #e53935;
+  --retail-orange: #f2a900;
+  background: #f2f5f1 !important;
+}
+.dark .retail-cashier {
+  background: #0b1711 !important;
+}
+.retail-brand-stripe {
+  background: linear-gradient(90deg, #f2a900 0 33.333%, #e53935 33.333% 66.666%, #16834a 66.666% 100%);
+}
+.retail-welcome {
+  box-shadow: 0 8px 22px rgba(17, 75, 42, .08);
+}
+.retail-mascot-orbit {
+  border: 1px dashed rgba(22, 131, 74, .34);
+  background: linear-gradient(135deg, rgba(242,169,0,.12), rgba(229,57,53,.08), rgba(22,131,74,.12));
+}
+.retail-cashier [aria-label="หน้าจอแสดงยอดเงิน"] {
+  border-radius: 22px !important;
+  border-color: #d9e5da !important;
+  box-shadow: 0 8px 24px rgba(18, 65, 38, .07) !important;
+}
+.dark .retail-cashier [aria-label="หน้าจอแสดงยอดเงิน"] {
+  border-color: #263d30 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18) !important;
+}
+.retail-cashier [aria-label="หน้าจอแสดงยอดเงิน"] > div > div:nth-of-type(2) {
+  background: linear-gradient(135deg, #e8f6eb, #f8fff8) !important;
+  border-color: #b9dfc3 !important;
+}
+.dark .retail-cashier [aria-label="หน้าจอแสดงยอดเงิน"] > div > div:nth-of-type(2) {
+  background: linear-gradient(135deg, #123b27, #10251b) !important;
+  border-color: #276541 !important;
+}
+.retail-cashier [aria-label="เลือกวิธีรับชำระเงิน"] button {
+  border-radius: 16px !important;
+  box-shadow: 0 3px 10px rgba(20, 60, 35, .06);
+}
+.retail-cashier [aria-label="เลือกวิธีรับชำระเงิน"] button:nth-child(1) {
+  --tw-ring-color: #16834a;
+}
+.retail-cashier [aria-label="เลือกวิธีรับชำระเงิน"] button:nth-child(2) {
+  --tw-ring-color: #e53935;
+}
+.retail-cashier [aria-label="เลือกวิธีรับชำระเงิน"] button:nth-child(3) {
+  --tw-ring-color: #f2a900;
+}
+.retail-cashier [aria-label="แถบนำทางมือถือ"] {
+  border-top-color: #d5e2d6 !important;
+  box-shadow: 0 -8px 24px rgba(17, 75, 42, .07);
+}
+.retail-cashier [aria-label="แถบนำทางมือถือ"] button[aria-current="page"] {
+  color: #16834a !important;
+}
+.retail-cashier button:focus-visible {
+  outline: 3px solid rgba(242, 169, 0, .72);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .retail-cashier main {
+    background: transparent;
+  }
+  .retail-cashier [aria-label="หน้าจอแสดงยอดเงิน"] {
+    padding: 12px !important;
+  }
+}
