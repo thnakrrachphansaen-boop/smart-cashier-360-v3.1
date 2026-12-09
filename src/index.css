@@ -1,6 +1,45 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* CASHIER 360 visual refresh — green storefront palette */
+@theme {
+  --color-slate-50: #f2f6f3;
+  --color-slate-100: #e8f0eb;
+  --color-slate-200: #d5e2d9;
+  --color-slate-300: #b8cdbf;
+  --color-slate-400: #8da996;
+  --color-slate-500: #66816f;
+  --color-slate-600: #4b6654;
+  --color-slate-700: #36513f;
+  --color-slate-800: #243d2d;
+  --color-slate-900: #172f20;
+  --color-slate-950: #0d2115;
+
+  --color-emerald-50: #e8f5ed;
+  --color-emerald-100: #cce9d7;
+  --color-emerald-200: #a5d8b9;
+  --color-emerald-300: #72c393;
+  --color-emerald-400: #36a96a;
+  --color-emerald-500: #168b50;
+  --color-emerald-600: #087443;
+  --color-emerald-700: #075f38;
+  --color-emerald-800: #064b2e;
+  --color-emerald-900: #053d27;
+  --color-emerald-950: #032b1b;
+
+  /* Existing amber emphasis becomes a warm orange accent. */
+  --color-amber-50: #fff5e9;
+  --color-amber-100: #ffe8cc;
+  --color-amber-200: #ffd19a;
+  --color-amber-300: #ffb45f;
+  --color-amber-400: #ff9b38;
+  --color-amber-500: #f28a24;
+  --color-amber-600: #dc7414;
+  --color-amber-700: #b85c0d;
+  --color-amber-800: #91480d;
+  --color-amber-900: #753b10;
+}
+
 @layer base {
   :root {
     --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
@@ -45,7 +84,15 @@
   padding-top: env(safe-area-inset-top);
 }
 
-/* Custom subtle scrollbar for receipt tape & history lists */
+/* Smooth, restrained surfaces and readable form controls. */
+button, input, select, textarea {
+  accent-color: #087443;
+}
+
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline-offset: 2px;
+}
+
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -56,7 +103,7 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(102, 129, 111, 0.35);
   border-radius: 9999px;
 }
 
